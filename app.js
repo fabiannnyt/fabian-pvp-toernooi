@@ -75,7 +75,7 @@
     document.title = t ? `${t.naam}` : "Fabian PvP Toernooi";
     $("titel").textContent = t ? t.naam : "Fabian PvP Toernooi";
     $("feiten").textContent = t
-      ? `${t.specialiteit}, ${vorm(t)}, best of ${t.best_of}` + (t.best_of_finale !== t.best_of ? ` met een finale best of ${t.best_of_finale}` : "")
+      ? `${t.specialiteit}, ${vorm(t)}, best of ${t.best_of}` + (t.best_of_finale !== t.best_of ? `, finale best of ${t.best_of_finale}` : "")
       : "Er staat nu geen toernooi gepland. Kom snel terug!";
     klok();
     podium();
@@ -84,10 +84,9 @@
     $("veld-team").hidden = !t || t.team_grootte < 2;
     if (t) teamKeuze();
     $("volmelding").hidden = !t || spelers.length < t.max_spelers;
-    const prijzen = t?.staat?.prijzen || [];
-    if (t && t.fase !== "open") $("bracket").after($("prijzen")); else $("aanmelden").before($("prijzen"));
-    $("prijzen").hidden = !prijzen.some(Boolean);
-    $("prijslijst").replaceChildren(...prijzen.map((x, i) => x && el("li", { class: `p${i + 1}` }, el("span", {}, `${i + 1}e plek`), el("strong", {}, x))).filter(Boolean));
+    const prijzen = (t?.staat?.prijzen || []).map((x, i) => x && el("span", {}, el("b", {}, `${i + 1}e`), ` ${x}`)).filter(Boolean);
+    $("prijzen").hidden = !prijzen.length;
+    $("prijzen").replaceChildren("Te winnen: ", ...prijzen);
     tekenBracket();
     tekenSpelers();
   }
@@ -115,8 +114,7 @@
     if (t.fase === "klaar") {
       const w = winnaar();
       p.replaceChildren(w ? el("div", { class: "kampioen" },
-        el("p", { class: "plaat" }, ploeg(w)), el("p", { class: "bij" }, w.spelers.length > 1 ? `Kampioenen: ${w.spelers.join(", ")}` : "Kampioen van dit toernooi"),
-        el("button", { type: "button", class: "kaartknop", onclick: () => toonUitslag(rondes().at(-1)[0]) }, "Uitslag van de finale"),
+        el("p", { class: "plaat" }, ploeg(w)), el("p", { class: "bij" }, w.spelers.length > 1 ? `Kampioenen: ${w.spelers.join(", ")}` : "Kampioen", el("button", { type: "button", onclick: () => toonUitslag(rondes().at(-1)[0]) }, "Bekijk de uitslag")),
         el("div", { class: "figuren" }, ...w.spelers.map(pop))) : el("p", { class: "rust" }, "Dit toernooi eindigde zonder winnaar."));
       return;
     }
@@ -198,6 +196,7 @@
     const R = rondes().length;
     $("bracket").hidden = !R;
     if (!R) return;
+    $("focus").hidden = $("rondeknoppen").hidden = R < 2;
     const mijn = mijnTeam(), route = mijn ? pad(mijn.id) : new Set();
     const smal = matchMedia("(max-width: 860px)").matches;
     if (document.activeElement !== $("f-focus")) $("f-focus").value = ik;
@@ -311,7 +310,8 @@
 
   function tekenSpelers() {
     const t = toernooi;
-    $("spelers").hidden = !t || (!spelers.length && t.fase !== "open");
+    // Na afloop staat iedereen al in de bracket.
+    $("spelers").hidden = !t || t.fase === "klaar" || (!spelers.length && t.fase !== "open");
     if (!t) return;
     const [mee, reserve] = verdeel(), klaar = t.fase === "bezig" || t.fase === "klaar";
     $("spelerskop").textContent = t.fase === "open" ? `${mee.length} van de ${t.max_spelers} plekken bezet` : `${mee.length} spelers`;
@@ -336,15 +336,15 @@
       $("ranglijst").hidden = !l.length;
       $("meer").hidden = alles || l.length < 10;
       $("rangrijen").replaceChildren(...l.map((s) => el("tr", { class: [s.plek <= 3 && `p${s.plek}`, ik && zelfde(s.naam, ik) && "ik"].filter(Boolean).join(" ") },
-        el("td", { class: "plek" }, String(s.plek)), el("th", { scope: "row" }, gezicht(s.naam), naarSpeler(s.naam)), el("td", { class: "punten" }, String(s.punten)),
-        el("td", {}, String(s.titels)), el("td", {}, `${s.gewonnen} / ${s.verloren}`))));
+        el("td", { class: "plek" }, String(s.plek)), el("th", { scope: "row" }, gezicht(s.naam), naarSpeler(s.naam)),
+        el("td", {}, String(s.titels)), el("td", {}, `${s.gewonnen} van ${s.gewonnen + s.verloren}`), el("td", { class: "punten" }, String(s.punten)))));
     } catch { /* dit blok blijft dan zoals het was */ }
   }
   $("meer").addEventListener("click", () => { alles = true; ranglijst(); });
 
   async function eerdere() {
     try {
-      const l = await api("toernooien?select=id,naam,specialiteit,team_grootte,kampioen,bijgewerkt&fase=eq.klaar&kampioen=not.is.null&order=aangemaakt.desc&limit=10");
+      const l = await api("toernooien?select=id,naam,specialiteit,team_grootte,kampioen,bijgewerkt&fase=eq.klaar&kampioen=not.is.null&order=aangemaakt.desc&limit=6");
       $("eerder").hidden = !l.length;
       $("kampioenen").replaceChildren(...l.map((t) => el("li", {}, t.team_grootte === 1 ? gezicht(t.kampioen) : null, el("strong", {}, t.team_grootte === 1 ? naarSpeler(t.kampioen) : t.kampioen),
         el("span", {}, `${t.naam}, ${t.specialiteit}, ${datum(t.bijgewerkt)}`))));

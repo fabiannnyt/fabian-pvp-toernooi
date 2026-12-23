@@ -18,6 +18,7 @@
   <div class="ring-kop">
     <h1 id="titel">Fabian PvP Toernooi</h1>
     <p id="feiten" class="feiten"></p>
+    <p id="prijzen" class="prijzen" hidden></p>
     <p id="klok" class="klok" hidden></p>
   </div>
   <div id="podium" class="podium" aria-live="polite"></div>
@@ -25,11 +26,6 @@
 
 <main id="inhoud">
   <p id="melding" class="melding" role="status" hidden></p>
-
-  <section id="prijzen" class="prijzen" hidden>
-    <h2>Te winnen</h2>
-    <ol id="prijslijst"></ol>
-  </section>
 
   <section id="aanmelden" class="aanmelden" hidden>
     <h2 id="aanmeldkop">Meld je aan</h2>
@@ -90,20 +86,22 @@
     <div id="reserves" hidden><h3>Reservelijst</h3><ul id="reservelijst" class="spelerlijst"></ul></div>
   </section>
 
-  <section id="ranglijst" hidden>
-    <h2>Ranglijst</h2>
-    <p class="uitleg">Over alle toernooien. Meedoen is 5 punten, een match winnen 10, de finale halen 25 extra en het toernooi winnen 50 extra.</p>
-    <div class="tabelvak"><table>
-      <thead><tr><th scope="col">Plek</th><th scope="col">Speler</th><th scope="col">Punten</th><th scope="col">Titels</th><th scope="col">Winst / verlies</th></tr></thead>
-      <tbody id="rangrijen"></tbody>
-    </table></div>
-    <button type="button" id="meer">Toon iedereen</button>
-  </section>
+  <div class="onderaan">
+    <section id="ranglijst" hidden>
+      <h2>Ranglijst</h2>
+      <div class="tabelvak"><table>
+        <thead><tr><th scope="col">Plek</th><th scope="col">Speler</th><th scope="col">Titels</th><th scope="col">Winst</th><th scope="col">Punten</th></tr></thead>
+        <tbody id="rangrijen"></tbody>
+      </table></div>
+      <button type="button" id="meer" class="stil">Toon iedereen</button>
+      <details><summary>Zo werken de punten</summary><p>Meedoen is 5 punten en een match winnen 10. De finale halen geeft 25 extra, het toernooi winnen 50 extra.</p></details>
+    </section>
 
-  <section id="eerder" hidden>
-    <h2>Eerdere kampioenen</h2>
-    <ul id="kampioenen" class="kampioenen"></ul>
-  </section>
+    <section id="eerder" hidden>
+      <h2>Eerdere kampioenen</h2>
+      <ul id="kampioenen" class="kampioenen"></ul>
+    </section>
+  </div>
 </main>
 
 <dialog id="uitslag" class="uitslag"></dialog>
