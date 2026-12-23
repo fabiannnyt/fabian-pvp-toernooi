@@ -71,9 +71,10 @@
     if (!i) return;
     const p = tot ? Math.round((i.a / tot) * 100) : 50;
     $("inzet").style.top = `${$("balk").offsetTop + $("balk").offsetHeight + 14}px`;
-    $("ia").textContent = i.open ? "!bet rood" : tot ? `${p}%` : "";
-    $("ib").textContent = i.open ? "!bet blauw" : tot ? `${100 - p}%` : "";
-    $("ikop").textContent = tot ? `${i.open ? "Zet in, " : ""}${tot.toLocaleString("nl-NL")} punten in de pot` : "Wie wint? Zet je punten in";
+    const aantal = (i.ua || 0) + (i.ub || 0), pct = tot > 0;
+    $("ia").textContent = pct ? `${p}%${i.open ? " !bet rood" : ""}` : "!bet rood";
+    $("ib").textContent = pct ? `${i.open ? "!bet blauw " : ""}${100 - p}%` : "!bet blauw";
+    $("ikop").textContent = pct ? `${tot.toLocaleString("nl-NL")} punten van ${aantal} ${aantal === 1 ? "kijker" : "kijkers"}${i.open ? "" : ", gesloten"}` : "Wie wint? Zet je punten in";
     $("im").style.width = `${p}%`;
   }
 
@@ -133,7 +134,7 @@
       const d = { modus: x > 33 ? "wacht" : "match", toernooi: "Fabian PvP Toernooi", id: 1, ronde: "Finale", staat: x < 3 ? "aftellen" : x < 22 ? "gevecht" : "afgelopen", sa: x < 22 ? 1 : 2, sb: 1, nodig: 2, kit: "Crystal", winnaar: x < 22 ? undefined : "a",
         a: { naam: "FabiannnYT", spelers: [s("FabiannnYT", "Crystal HT3", { leven: x < 3 ? 20 : Math.max(5, 20 - x), extra: x > 16 ? 4 : 0 })] },
         b: { naam: "Notch", spelers: [s("Notch", "Sword LT2", { leven: x >= 22 ? 0 : x === 8 ? 2 : 18 - (x % 6) * 2, leeft: x < 22, totems: x < 8 ? 2 : 1 })] },
-        camera: "FabiannnYT", momenten: moe, inzet: { open: x < 6, a: 1240, b: 760 } };
+        camera: "FabiannnYT", momenten: moe, inzet: { open: x < 12, a: x < 2 ? 0 : 340 + Math.min(x, 12) * 90, b: x < 2 ? 0 : 520 + Math.min(x, 12) * 30, ua: Math.min(x, 12), ub: 4 } };
       if (x >= 3 && x < 22) d.tijd = 40 + x;
       if (kiezen) {
         d.a = { naam: "Team Rood", spelers: ["FabiannnYT", "Dream", "jeb_"].map((n, i) => s(n, "", { leven: 20 - i * 5 - (x % 4) })) };
