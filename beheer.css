@@ -23,7 +23,7 @@
 .beheer button.goed { background: #1c7a43; }
 .beheer button.goed:hover { background: #145c32; }
 .beheer button:disabled { opacity: .45; cursor: not-allowed; }
-.knoppen { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }
+.knoppen { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-top: 1rem; }
 .kop { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .3rem 1rem; }
 .fase { font-weight: 600; }
 .lamp { display: inline-block; width: .8em; height: .8em; margin-right: .5rem; background: var(--rood); }

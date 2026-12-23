@@ -198,6 +198,14 @@
           knop("Testspelers weg", () => doe("testweg", {}, "Testspelers verwijderd."), "stil", !ok)]), stop)];
     });
 
+    blok("server", i.themas ? [i.effecten, ok] : null, () => {
+      const tekst = el("input", { id: "o-tekst", maxLength: 200, autocomplete: "off" });
+      return [el("h2", {}, "Server"),
+        el("form", { class: "nieuw", onsubmit: (e) => { e.preventDefault(); if (!tekst.value.trim()) return; tekst.blur(); doe("omroep", { tekst: tekst.value }, "Bericht verstuurd."); tekst.value = ""; } },
+          el("div", { class: "veld" }, el("label", { htmlFor: "o-tekst" }, "Bericht aan iedereen in de game"), tekst), el("button", { type: "submit", disabled: !ok }, "Versturen")),
+        el("div", { class: "knoppen" }, knop("Spelers naar de lobby", () => zeker("Alle aangemelde spelers naar de lobby halen? Wie vecht blijft in zijn match.", "Ophalen", "haal", {}, "De spelers staan in de lobby."), "", !ok),
+          knop(i.effecten ? "Effecten uitzetten" : "Effecten aanzetten", () => doe("effecten", { aan: !i.effecten }, `Effecten staan ${i.effecten ? "uit" : "aan"}.`), "stil", !ok))];
+    });
     tekenMatches(t, i, ok);
     tekenInstellingen(loopt ? t : null, i, ok);
     tekenSpelers(t, i, ok);
@@ -207,7 +215,9 @@
       el("ul", { class: "rijen" }, ...i.arenas.map((a) => el("li", {},
         el("div", { class: "info" }, el("strong", {}, a.naam), el("small", {}, `${a.bron.replace("thema:", "Thema ").replace("schematic:", "Schematic ")}, ${!a.aan ? "uitgezet" : a.probleem || { vrij: "vrij", bezet: "in gebruik", herstelt: "wordt hersteld", bouwt: "wordt gebouwd" }[a.staat]}`)),
         el("div", { class: "knoppen" }, a.bron !== "leeg" ? knop("Herbouwen", () => doe("herbouw", { naam: a.naam }, `${a.naam} wordt herbouwd.`), "stil klein", !ok || a.staat !== "vrij") : null,
-          knop(a.aan ? "Uitzetten" : "Aanzetten", () => doe("arena", { naam: a.naam, aan: !a.aan }, `${a.naam} staat ${a.aan ? "uit" : "aan"}.`), "stil klein", !ok)))))]);
+          knop(a.aan ? "Uitzetten" : "Aanzetten", () => doe("arena", { naam: a.naam, aan: !a.aan }, `${a.naam} staat ${a.aan ? "uit" : "aan"}.`), "stil klein", !ok),
+          i.themas ? knop("Verwijderen", () => zeker(`${a.naam} verwijderen? Alles in de arena verdwijnt en dit kan niet terug.`, "Verwijderen", "arenaweg", { naam: a.naam }, `${a.naam} wordt verwijderd.`), "stil klein", !ok || a.staat !== "vrij") : null)))),
+      i.themas ? el("div", { class: "knoppen" }, el("span", { class: "fase" }, "Nieuwe arena:"), ...i.themas.map((x) => knop(x[0].toUpperCase() + x.slice(1), () => doe("arenamaak", { thema: x }, "De arena wordt gebouwd."), "klein", !ok))) : null]);
     if (vorige.log !== JSON.stringify(i.log)) {
       vorige.log = JSON.stringify(i.log);
       $("log").replaceChildren(...[...(i.log || [])].reverse().map((r) => el("li", { class: r.fout ? "erg" : "" }, el("time", {}, r.tijd), r.tekst)));
@@ -229,6 +239,7 @@
           el("small", {}, `${rondeNaam(m.r)}, match ${m.id}. ${st}`)),
         el("div", { class: "knoppen" },
           m.st === "oproep" ? knop("Nu beginnen", () => doe("begin", { match: m.id }, "De match begint."), "goed klein", !ok) : null,
+          m.st === "oproep" ? knop("Nog eens oproepen", () => doe("roepop", { match: m.id }, "Spelers opnieuw opgeroepen."), "stil klein", !ok) : null,
           beide && m.w !== m.a ? knop("Rood wint", () => wint(m.a), "stil klein", !ok) : null,
           beide && m.w !== m.b ? knop("Blauw wint", () => wint(m.b), "stil klein", !ok) : null,
           m.st !== "wacht" ? knop("Opnieuw", () => zeker(`Match ${m.id} opnieuw laten spelen vanaf 0-0?`, "Opnieuw spelen", "opnieuw", { match: m.id }, "De match wordt opnieuw gespeeld."), "stil klein", !ok) : null));
@@ -263,10 +274,14 @@
           keuze("Maximum spelers", "max_spelers", t.max_spelers, [4, 8, 16, 32, 64, 128, 256].map((x) => [x, String(x)]), true),
           keuze("Verlies bij afwezigheid na", "afwezig", s.afwezig, [[30, "30 seconden"], [60, "1 minuut"], [120, "2 minuten"], [180, "3 minuten"], [300, "5 minuten"], [600, "10 minuten"]], true),
           keuze("Tijdslimiet per ronde", "ronde_limiet", s.ronde_limiet, [[0, "Geen"], ...[3, 5, 10, 15, 20].map((x) => [x, `${x} minuten`])], true),
+          s.aftellen ? keuze("Aftellen per ronde", "aftellen", s.aftellen, [3, 5, 10, 15].map((x) => [x, `${x} seconden`]), true) : null,
+          s.aftellen ? keuze("Rust tussen twee matches", "rust", s.rust, [[0, "Geen"], [15, "15 seconden"], [30, "30 seconden"], [60, "1 minuut"], [120, "2 minuten"], [300, "5 minuten"]], true) : null,
           veld("Starttijd", start)),
         el("div", { class: "raster" }, vink("Automatisch starten op de starttijd", "auto_start", s.auto_start, vast || !t.start_op), vink("Spelers melden zich klaar", "klaar_check", s.klaar_check),
           vink("Sterksten komen elkaar laat tegen", "seed_op_tier", s.seed_op_tier, vast), vink("Blokken plaatsen mag", "bouwen", s.bouwen), vink("Arena slopen mag", "slopen", s.slopen),
-          vink("Leven herstelt door eten", "natuurlijk_herstel", s.natuurlijk_herstel))];
+          vink("Leven herstelt door eten", "natuurlijk_herstel", s.natuurlijk_herstel),
+          ...(s.aftellen ? [vink("Spelers delen hun kit zelf in", "kit_indeling", s.kit_indeling), vink("Honger", "honger", s.honger), vink("Teamgenoot raken kan (2v2)", "team_schade", s.team_schade),
+            vink("Meekijken mag", "kijkers", s.kijkers), vink("Willekeurige arena", "arena_willekeurig", s.arena_willekeurig), vink("Spelers gloeien door muren", "gloeien", s.gloeien)] : []))];
     });
   }
 
