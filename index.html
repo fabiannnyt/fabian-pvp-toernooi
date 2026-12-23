@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fabian PvP Toernooi</title>
+<meta name="description" content="Meld je aan voor het Fabian PvP Toernooi en volg de bracket live.">
+<meta property="og:title" content="Fabian PvP Toernooi">
+<meta property="og:description" content="Meld je aan en volg de bracket live.">
+<meta name="theme-color" content="#1b2440">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/bowlby-one-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="spring" href="#inhoud">Naar de inhoud</a>
+<header class="ring" id="ring">
+  <div class="ring-kop">
+    <h1 id="titel">Fabian PvP Toernooi</h1>
+    <p id="feiten" class="feiten"></p>
+    <p id="klok" class="klok" hidden></p>
+  </div>
+  <div id="podium" class="podium" aria-live="polite"></div>
+</header>
+
+<main id="inhoud">
+  <p id="melding" class="melding" role="status" hidden></p>
+
+  <section id="aanmelden" class="aanmelden" hidden>
+    <h2 id="aanmeldkop">Meld je aan</h2>
+    <form id="formulier" novalidate>
+      <div class="veld">
+        <label for="f-naam">Minecraft-naam</label>
+        <input id="f-naam" name="naam" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="17" required>
+        <p class="hulp" id="h-naam">Precies zoals in-game. Hiermee herkent de server je.</p>
+      </div>
+      <div class="veld">
+        <label for="f-echt">Je naam</label>
+        <input id="f-echt" name="echte_naam" autocomplete="given-name" maxlength="40" required>
+        <p class="hulp">Alleen de organisatie ziet deze naam.</p>
+      </div>
+      <div class="veld">
+        <label for="f-spec">Specialiteit</label>
+        <select id="f-spec" name="specialiteit" required><option value="">Kies waar je het best in bent</option></select>
+      </div>
+      <div class="veld" id="veld-maat" hidden>
+        <label for="f-maat">Teamgenoot (mag leeg blijven)</label>
+        <input id="f-maat" name="maat" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="17">
+        <p class="hulp">Vul een Minecraft-naam in. Je teamgenoot meldt zich zelf ook aan. Laat je het leeg, dan loten we iemand.</p>
+      </div>
+      <fieldset class="veld tiers">
+        <legend>Je hoogste tier</legend>
+        <div id="tiers" class="tier-rooster"></div>
+      </fieldset>
+      <p id="formfout" class="formfout" role="alert" hidden></p>
+      <button type="submit" id="verstuur">Meld me aan</button>
+    </form>
+  </section>
+
+  <section id="bracket" hidden>
+    <div class="kopregel">
+      <h2>Bracket</h2>
+      <form id="focus" class="focus">
+        <label for="f-focus" class="weg">Jouw Minecraft-naam</label>
+        <input id="f-focus" list="namen" placeholder="Jouw Minecraft-naam" autocomplete="off" spellcheck="false" maxlength="17">
+        <datalist id="namen"></datalist>
+        <button type="submit" id="focusknop">Focus op mij</button>
+      </form>
+    </div>
+    <p id="route" class="route" role="status" hidden></p>
+    <div id="rondeknoppen" class="rondeknoppen" role="group" aria-label="Kies een ronde"></div>
+    <div id="schema" class="schema" tabindex="0" role="region" aria-label="Bracket, van links en rechts naar de finale in het midden"></div>
+  </section>
+
+  <section id="spelers" hidden>
+    <h2 id="spelerskop">Wie doen er mee?</h2>
+    <ul id="spelerlijst" class="spelerlijst"></ul>
+  </section>
+
+  <section id="eerder" hidden>
+    <h2>Eerdere kampioenen</h2>
+    <ul id="kampioenen" class="kampioenen"></ul>
+  </section>
+</main>
+
+<footer>
+  <p id="serverip" hidden></p>
+  <p>Niet verbonden aan Mojang of Microsoft.</p>
+</footer>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
