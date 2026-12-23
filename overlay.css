@@ -1,0 +1,89 @@
+@font-face { font-family: "Bowlby"; src: url(fonts/bowlby-one-latin-400-normal.woff2) format("woff2"); }
+@font-face { font-family: "Barlow C"; src: url(fonts/barlow-condensed-latin-600-normal.woff2) format("woff2"); font-weight: 600; }
+@font-face { font-family: "Barlow C"; src: url(fonts/barlow-condensed-latin-700-normal.woff2) format("woff2"); font-weight: 700; }
+:root { --rood: #d92d3a; --rood-diep: #a81826; --blauw: #1f5fd6; --blauw-diep: #1443a3; --goud: #ffc531; --inkt: #1b2440; --wit: #fff; }
+* { box-sizing: border-box; margin: 0; }
+html, body { background: transparent; overflow: hidden; }
+body.demo { background: #56728a; }
+#beeld { position: relative; width: 1920px; height: 1080px; overflow: hidden; color: var(--wit); font: 600 26px/1.15 "Barlow C", "Arial Narrow", sans-serif; font-variant-numeric: tabular-nums; transform-origin: 0 0; }
+.weg { opacity: 0; visibility: hidden; }
+
+/* Rode hoek tegen blauwe hoek, de stand op de trap van blokken ertussen */
+.balk { position: absolute; top: 28px; left: 160px; width: 1600px; display: grid; grid-template-columns: 1fr 200px 1fr; transition: opacity .3s, transform .3s, visibility .3s; }
+.balk.weg { transform: translateY(-40px); }
+.team { min-height: 116px; padding: 10px 22px 12px 124px; position: relative; background: var(--rood); display: flex; flex-direction: column; justify-content: center; gap: 8px; }
+.team.b { background: var(--blauw); padding: 10px 124px 12px 22px; }
+.team > .gezicht { position: absolute; left: 0; top: 0; width: 106px; height: 100%; max-height: 116px; background: var(--rood-diep); display: grid; place-items: center; }
+.team.b > .gezicht { left: auto; right: 0; background: var(--blauw-diep); }
+.gezicht img { width: 80px; height: 80px; image-rendering: pixelated; }
+.stand { position: relative; display: grid; grid-template-columns: 1fr 1fr; align-items: center; justify-items: center; background: var(--rood); font: 400 60px/1 "Bowlby", sans-serif; min-height: 116px; }
+.stand::before { content: ""; position: absolute; inset: 0; background: var(--blauw); clip-path: polygon(70% 0, 100% 0, 100% 100%, 30% 100%, 30% 80%, 40% 80%, 40% 60%, 50% 60%, 50% 40%, 60% 40%, 60% 20%, 70% 20%); }
+.stand b { position: relative; font-weight: 400; }
+.stand b.raak { animation: raak .5s; }
+@keyframes raak { 0% { color: var(--goud); transform: scale(1.5); } 100% { transform: none; } }
+
+.kop { display: flex; align-items: baseline; gap: 12px; white-space: nowrap; }
+.kop b { font-weight: 700; font-size: 38px; line-height: 1; overflow: hidden; text-overflow: ellipsis; }
+.team.b .kop, .team.b .spullen { flex-direction: row-reverse; }
+.kop .info { font-size: 23px; }
+.kop .hp { margin-left: auto; font-size: 30px; font-weight: 700; }
+.team.b .kop .hp { margin: 0 auto 0 0; }
+.leven { position: relative; height: 26px; background: var(--inkt); overflow: hidden; }
+.leven i { position: absolute; top: 0; bottom: 0; right: 0; width: 100%; }
+.team.b .leven i { right: auto; left: 0; }
+.leven .na { background: #8b93ab; transition: width .7s .35s; }
+.leven .nu { background: var(--wit); transition: width .2s; }
+.leven .extra { background: var(--goud); transition: width .2s; }
+.speler.laag .nu { animation: laag .5s steps(2) infinite; }
+@keyframes laag { 50% { opacity: .35; } }
+.spullen { display: flex; gap: 18px; font-size: 23px; line-height: 1; min-height: 23px; }
+.speler { display: grid; gap: 6px; }
+.speler.uit { opacity: .45; }
+.speler.uit .kop b { text-decoration: line-through; }
+.speler.camera .kop b::after { content: ""; display: inline-block; width: 14px; height: 14px; background: var(--goud); margin-left: 10px; vertical-align: 6px; }
+/* Teams: iedere speler een smalle rij */
+.team.veel { padding: 10px 22px; gap: 7px; }
+.team.veel .teamnaam { font-weight: 700; font-size: 32px; line-height: 1; }
+.team.veel.b .teamnaam { text-align: right; }
+.team.veel .speler { grid-template-columns: 210px 1fr; align-items: center; gap: 14px; }
+.team.veel.b .speler { grid-template-columns: 1fr 210px; }
+.team.veel.b .speler .kop { order: 2; }
+.team.veel .kop b { font-size: 25px; }
+.team.veel .kop .info, .team.veel .spullen, .team.veel .kop .hp { display: none; }
+.team.veel .leven { height: 17px; }
+
+.regel { grid-column: 1 / -1; justify-self: center; background: var(--inkt); padding: 7px 24px 9px; font-size: 27px; white-space: nowrap; display: flex; gap: 24px; }
+.regel b { color: var(--goud); }
+
+.inzet { position: absolute; left: 610px; width: 700px; background: var(--wit); color: var(--inkt); padding: 10px 18px 14px; transition: opacity .3s, visibility .3s, top .3s; }
+.inzet p { display: grid; grid-template-columns: 1fr auto 1fr; align-items: baseline; font-size: 27px; font-weight: 700; margin-bottom: 7px; gap: 14px; }
+.inzet p span:last-child { text-align: right; }
+.inzet p b { font-weight: 600; font-size: 24px; }
+.meter { height: 16px; background: var(--blauw); }
+.meter i { display: block; height: 100%; width: 50%; background: var(--rood); transition: width .6s; }
+#ia { color: var(--rood); } #ib { color: var(--blauw); }
+
+.momenten { position: absolute; top: 250px; width: 520px; display: grid; gap: 10px; }
+.momenten.a { left: 160px; justify-items: start; }
+.momenten.b { right: 160px; justify-items: end; }
+.moment { background: var(--rood); padding: 9px 20px 11px; font-size: 30px; animation: a .25s ease-out; }
+.momenten.b .moment { background: var(--blauw); animation-name: b; }
+.moment.totem, .moment.ronde { background: var(--goud) !important; color: var(--inkt); }
+.moment b { font-weight: 700; }
+@keyframes a { from { transform: translateX(-60px); opacity: 0; } }
+@keyframes b { from { transform: translateX(60px); opacity: 0; } }
+
+/* Onderin: wie er hierna speelt, wie er wint, de kampioen */
+.plaat { position: absolute; left: 310px; bottom: 150px; width: 1300px; transition: opacity .3s, transform .3s, visibility .3s; }
+.plaat.weg { transform: translateY(40px); }
+.plaat h2 { display: table; margin: 0 auto; background: var(--inkt); font: 600 30px/1 "Barlow C", sans-serif; padding: 11px 26px 13px; }
+.duel { display: grid; grid-template-columns: 1fr 1fr; height: 190px; position: relative; background: var(--rood); }
+.duel::before { content: ""; position: absolute; inset: 0; background: var(--blauw); clip-path: polygon(56% 0, 100% 0, 100% 100%, 44% 100%, 44% 80%, 47% 80%, 47% 60%, 50% 60%, 50% 40%, 53% 40%, 53% 20%, 56% 20%); }
+.duel > div { position: relative; display: flex; align-items: center; gap: 24px; padding: 0 80px 0 28px; min-width: 0; }
+.duel > div + div { flex-direction: row-reverse; text-align: right; padding: 0 28px 0 80px; }
+.duel img, .winst img { width: 130px; height: 130px; image-rendering: pixelated; flex: none; }
+.duel b { font: 400 38px/1.05 "Bowlby", sans-serif; display: block; overflow-wrap: anywhere; }
+.duel span { font-size: 29px; }
+.winst { display: flex; align-items: center; justify-content: center; gap: 30px; background: var(--goud); color: var(--inkt); padding: 24px 40px; width: fit-content; max-width: 100%; margin: 0 auto; }
+.winst b { font: 400 56px/1.05 "Bowlby", sans-serif; display: block; overflow-wrap: anywhere; }
+.winst span { font-size: 34px; }

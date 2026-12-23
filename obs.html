@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Casten met OBS</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<style>
+.ring { padding-bottom: clamp(1.5rem, 4vw, 3rem); }
+.stappen { max-width: 46rem; padding-left: 1.4rem; margin: 1rem 0 0; }
+.stappen li { margin-bottom: .7rem; }
+.adres { display: flex; flex-wrap: wrap; gap: .6rem; margin: .5rem 0; }
+.adres input { flex: 1 1 20rem; min-width: 0; font: 600 1rem "Barlow", sans-serif; color: var(--inkt); background: var(--wit); border: 2px solid var(--lijn); padding: .6rem .8rem; }
+.adres button { font: 700 1.1rem "Barlow C", sans-serif; background: var(--goud); color: var(--inkt); border: 0; padding: .6rem 1.2rem; cursor: pointer; }
+.kijk { width: 100%; aspect-ratio: 16/9; border: 0; margin-top: 1rem; display: block; background: #56728a; }
+.stappen b { white-space: nowrap; }
+table { border-collapse: collapse; margin-top: 1rem; } td { text-align: left !important; padding: .4rem 1.4rem .4rem 0; border-bottom: 1px solid var(--lijn); vertical-align: top; } td:first-child { width: 14rem; font-weight: 600; white-space: nowrap; }
+main { padding-bottom: 3rem; }
+</style>
+</head>
+<body>
+<header class="ring"><div class="ring-kop"><h1>Casten met OBS</h1><p class="feiten">De stand, hartjes en inzet live in je stream</p></div></header>
+<main>
+  <section>
+    <h2>Voorbeeld</h2>
+    <iframe class="kijk" src="overlay.html?demo=1" title="Voorbeeld van de overlay"></iframe>
+  </section>
+  <section>
+    <h2>In OBS zetten</h2>
+    <ol class="stappen">
+      <li>Klik in OBS bij Bronnen op het plusje en kies Browser.
+        <div class="adres"><input id="link" readonly aria-label="Adres van de overlay"><button id="kopieer" type="button">Kopieer link</button></div></li>
+      <li>Plak de link bij URL. Zet de breedte op 1920 en de hoogte op 1080.</li>
+      <li>Zet de bron boven je Minecraft-beeld in de lijst.</li>
+      <li>Wil je hem eerst goed neerzetten zonder match? Zet dan tijdelijk <b>?demo=1</b> achter de link, of <b>?demo=teams</b> voor teams.</li>
+    </ol>
+  </section>
+  <section>
+    <h2>In Minecraft</h2>
+    <table>
+      <tr><td>/cast</td><td>Beginnen, daarna je menu met alle knoppen</td></tr>
+      <tr><td>/cast 1 en /cast 2</td><td>Door de ogen van de rode of blauwe speler kijken. Bij teams tel je door</td></tr>
+      <tr><td>/cast boven</td><td>Overzicht van de arena, vrij rondvliegen</td></tr>
+      <tr><td>/cast volgende</td><td>Naar een andere match die nu bezig is</td></tr>
+      <tr><td>/cast hud</td><td>De cijfers op je eigen scherm uit, zodat kijkers niet alles dubbel zien</td></tr>
+      <tr><td>/cast stop</td><td>Terug naar de lobby</td></tr>
+    </table>
+  </section>
+  <section>
+    <h2>Kijkers laten inzetten</h2>
+    <ol class="stappen">
+      <li>Log in op StreamElements, open je kanaalinstellingen en klik op Show secrets. Kopieer je JWT-token.</li>
+      <li>Plak het token zelf in config.yml van de plugin, bij streamelements-token. Laat het nooit op stream zien, het werkt als een wachtwoord.</li>
+      <li>Typ in Minecraft /toernooi herlaad en daarna /cast inzet test.</li>
+      <li>Kijkers typen in je chat bijvoorbeeld <b>!bet rood 100</b>. Wie goed zit, deelt de pot. Telt een match niet, dan krijgt iedereen zijn punten terug.</li>
+    </ol>
+  </section>
+</main>
+<script>
+const link = new URL("overlay.html", location.href).href; document.getElementById("link").value = link;
+document.getElementById("kopieer").onclick = async (e) => {
+  try { await navigator.clipboard.writeText(link); e.target.textContent = "Gekopieerd"; }
+  catch { document.getElementById("link").select(); e.target.textContent = "Druk op Ctrl+C"; }
+  setTimeout(() => { e.target.textContent = "Kopieer link"; }, 2000);
+};
+</script>
+</body>
+</html>

@@ -6,6 +6,7 @@ Aanmelden en live bracket. Gewone HTML, CSS en JavaScript, gemaakt voor GitHub P
 - Admins staan in de tabel `intern.admins`, wachtwoorden alleen als hash.
 - `speler.html?naam=...`: profiel van een speler. `kaart.js` maakt de uitslagkaart, `basis.js` is gedeelde code.
 - Uitslagen staan in de tabel `resultaten`; de view `ranglijst` telt de punten. Die blijven staan als je oude toernooien wist.
+- `overlay.html`: doorzichtige overlay voor OBS (1920 bij 1080), leest elke seconde de tabel `live`. `?demo=1` en `?demo=teams` tonen een voorbeeld. Uitleg staat op `obs.html`.
 - `config.js`: Supabase-adres, server-IP (nog leeg) en de lijst met specialiteiten.
 - Data staat in het Supabase-project `fabian-pvp-toernooi`, tabellen `toernooien` en `inschrijvingen`. De plugin is de baas en stuurt elke paar seconden de stand.
 - Echte namen zijn niet via de site op te vragen, alleen de plugin krijgt ze.
