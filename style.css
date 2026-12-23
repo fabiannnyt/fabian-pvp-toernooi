@@ -139,6 +139,7 @@ button:disabled { opacity: .6; cursor: wait; }
 .kampioenen span { color: var(--grijs); }
 
 footer { max-width: 86rem; margin: 4rem auto 0; padding: 1.4rem clamp(1rem, 4vw, 3rem) 2.4rem; color: var(--grijs); font-size: .95rem; }
+footer a { color: inherit; }
 footer strong { color: var(--inkt); }
 
 @media (max-width: 860px) {

@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Beheer, Fabian PvP Toernooi</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="beheer.css">
+</head>
+<body class="beheer">
+<header class="balk">
+  <a href="./" class="naar-site">Fabian PvP Toernooi</a>
+  <div id="wie" hidden><span id="wienaam"></span><button type="button" id="uit" class="stil">Uitloggen</button></div>
+</header>
+
+<main id="login" hidden>
+  <h1>Beheer</h1>
+  <form id="loginform" novalidate>
+    <div class="veld"><label for="l-naam">Gebruikersnaam</label><input id="l-naam" autocomplete="username" autocapitalize="none" spellcheck="false"></div>
+    <div class="veld"><label for="l-ww">Wachtwoord</label><input id="l-ww" type="password" autocomplete="current-password"></div>
+    <p id="loginfout" class="formfout" role="alert" hidden></p>
+    <button type="submit" id="loginknop">Inloggen</button>
+  </form>
+</main>
+
+<main id="paneel" hidden>
+  <section id="ww-blok" class="waarschuw" hidden>
+    <h2>Kies eerst je eigen wachtwoord</h2>
+    <p>Je gebruikt nog het tijdelijke wachtwoord, en dat is makkelijk te raden. Alles werkt al, maar de echte namen van spelers zie je pas als je het hebt gewijzigd.</p>
+  </section>
+  <section id="status" class="vak" aria-live="polite"></section>
+  <section id="toernooi" class="vak"></section>
+  <section id="matches" class="vak" hidden></section>
+  <section id="instellingen" class="vak" hidden></section>
+  <section id="spelers" class="vak" hidden></section>
+  <section id="arenas" class="vak" hidden></section>
+  <section class="vak">
+    <h2>Opruimen</h2>
+    <p>Haalt afgelopen en gestopte toernooien van de site, met hun aanmeldingen. Een lopend toernooi blijft staan.</p>
+    <button type="button" id="wis" class="gevaar">Afgelopen toernooien wissen</button>
+  </section>
+  <details class="vak" id="ww-details">
+    <summary>Wachtwoord wijzigen</summary>
+    <form id="wwform" novalidate>
+      <input type="text" id="w-naam" autocomplete="username" class="weg" tabindex="-1" aria-hidden="true">
+      <div class="veld"><label for="w-oud">Huidig wachtwoord</label><input id="w-oud" type="password" autocomplete="current-password"></div>
+      <div class="veld"><label for="w-nieuw">Nieuw wachtwoord</label><input id="w-nieuw" type="password" autocomplete="new-password"><p class="hulp">Minstens 10 tekens.</p></div>
+      <p id="wwfout" class="formfout" role="alert" hidden></p>
+      <button type="submit">Wachtwoord wijzigen</button>
+    </form>
+  </details>
+  <details class="vak"><summary>Logboek van de server</summary><ol id="log" class="log"></ol></details>
+</main>
+
+<dialog id="vraag"><p id="vraagtekst"></p><form method="dialog"><button value="nee" class="stil">Annuleren</button><button value="ja" class="gevaar" id="vraagja">Ja</button></form></dialog>
+<div id="toast" class="toast" role="status" hidden></div>
+<script src="config.js"></script>
+<script src="beheer.js"></script>
+</body>
+</html>
