@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spelerprofiel, Fabian PvP Toernooi</title>
+<meta name="theme-color" content="#1b2440">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/bowlby-one-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="spring" href="#inhoud">Naar de inhoud</a>
+<header class="ring profiel">
+  <p class="terug"><a href="./">Naar het toernooi</a></p>
+  <div class="profielkop">
+    <div id="pop"></div>
+    <div><h1 id="naam">Spelerprofiel</h1><p id="onder" class="feiten"></p><p id="punten" class="klok" hidden></p></div>
+  </div>
+</header>
+<main id="inhoud">
+  <p id="melding" class="melding" role="status" hidden></p>
+  <section id="cijfers" hidden><h2>Cijfers</h2><dl id="stand" class="stand"></dl></section>
+  <section id="matches" hidden><h2>Laatste matches</h2><ul id="matchlijst" class="matchlijst"></ul></section>
+  <section>
+    <h2>Zoek een speler</h2>
+    <form id="zoek" class="focus zoek" action="speler.html" method="get">
+      <label for="z-naam" class="weg">Minecraft-naam</label>
+      <input id="z-naam" name="naam" placeholder="Minecraft-naam" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="17" required>
+      <button type="submit">Bekijken</button>
+    </form>
+  </section>
+</main>
+<dialog id="uitslag" class="uitslag"></dialog>
+<footer><p>Niet verbonden aan Mojang of Microsoft.</p></footer>
+<script src="config.js"></script>
+<script src="basis.js"></script>
+<script src="kaart.js"></script>
+<script src="speler.js"></script>
+</body>
+</html>

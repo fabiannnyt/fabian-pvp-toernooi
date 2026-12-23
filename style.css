@@ -138,6 +138,80 @@ button:disabled { opacity: .6; cursor: wait; }
 .kampioenen strong { font: 700 1.35rem/1.1 "Barlow C", sans-serif; }
 .kampioenen span { color: var(--grijs); }
 
+.spelerlijst a, .kampioenen a, table a, .matchlijst a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.spelerlijst a, .kampioenen a, table a { text-decoration: none; }
+.spelerlijst a:hover, .kampioenen a:hover, table a:hover { text-decoration: underline; }
+.spelerlijst span { display: block; }
+.spelerlijst strong span { color: inherit; font-size: inherit; }
+.klopt { color: #1c7a43 !important; font-weight: 600; margin-left: .4rem; }
+.spelerlijst .klopt { display: inline; }
+.vlag { display: inline-block; width: 12px; height: 12px; background: var(--team); border: 1px solid var(--inkt); flex: none; }
+.teamnaam .vlag { margin-right: .4rem; }
+h3 { font: 700 1.4rem/1.2 "Barlow C", sans-serif; margin: 2rem 0 0; }
+
+.prijzen ol { list-style: none; padding: 0; margin: 1.2rem 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 6px; }
+.prijzen li { background: var(--wit); border-top: 8px solid var(--lijn); padding: .8rem 1rem 1rem; }
+.prijzen .p1 { background: var(--goud); border-color: var(--inkt); }
+.prijzen .p3 { border-color: #d99255; }
+.prijzen span { display: block; font-weight: 600; }
+.prijzen strong { font: 700 1.6rem/1.15 "Barlow C", sans-serif; overflow-wrap: anywhere; }
+
+.kleuren { display: flex; flex-wrap: wrap; gap: 6px; }
+.kleuren label { margin: 0; position: relative; cursor: pointer; }
+.kleuren input { position: absolute; opacity: 0; inset: 0; min-height: 0; padding: 0; cursor: pointer; }
+.kleuren span { display: flex; align-items: center; gap: .5rem; min-height: 2.75rem; padding: 0 .8rem; background: var(--wit); border: 2px solid var(--lijn); font-weight: 600; }
+.kleuren span::before { content: ""; width: 18px; height: 18px; background: var(--team); border: 1px solid var(--inkt); }
+.kleuren input:checked + span { background: var(--inkt); border-color: var(--inkt); color: var(--wit); }
+.kleuren input:focus-visible + span { outline: 3px solid var(--goud); outline-offset: 2px; }
+
+.uitleg { color: var(--grijs); margin-top: .6rem; max-width: 65ch; }
+.tabelvak { overflow-x: auto; margin: 1.2rem 0; }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+th, td { text-align: right; padding: .5rem .7rem; border-bottom: 2px solid var(--lijn); white-space: nowrap; }
+thead th { font-weight: 600; color: var(--grijs); }
+tbody th { font: 700 1.25rem/1.15 "Barlow C", sans-serif; }
+th:first-child, tbody th, #ranglijst th:nth-child(2) { text-align: left; }
+#ranglijst td:first-child { text-align: left; }
+tbody th img { width: 32px; height: 32px; image-rendering: pixelated; vertical-align: middle; margin-right: .7rem; background: var(--lijn); }
+.plek { font: 400 1.2rem/1 "Bowlby", sans-serif; width: 3.5rem; }
+.punten { font-weight: 600; }
+tr.p1 { background: var(--goud); }
+tr.ik th a { box-shadow: inset 0 -.5em 0 var(--goud); }
+
+button.match { display: block; padding: 0; min-height: 0; text-align: left; color: inherit; border-width: 5px 0 0; border-style: solid; width: 100%; }
+button.match:hover { background: #fff6da; }
+.match .rij .vlag { margin-right: -.1rem; }
+.match .rij span { flex: 1; }
+.match .rond { position: absolute; top: 100%; left: 0; padding: 4px .55rem; font: 600 .98rem/1 "Barlow C", sans-serif; color: var(--grijs); }
+.kaartknop { margin-top: .3rem; }
+
+dialog { border: 0; padding: clamp(1rem, 3vw, 1.6rem); color: var(--inkt); }
+dialog::backdrop { background: rgba(27, 36, 64, .7); }
+.uitslag { width: min(94vw, 50rem); max-width: none; }
+.uitslag form { margin-top: 1rem; }
+.kaartvak { margin-top: 1rem; }
+.kaartvak canvas { width: 100%; height: auto; display: block; }
+.knoppen { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .8rem; }
+.uitslag .knoppen button { background: var(--rood); }
+
+.profiel { padding-bottom: 0; }
+.terug a { color: var(--wit); font-weight: 600; }
+.profielkop { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: clamp(1rem, 5vw, 4rem); max-width: 70rem; margin: 1rem auto 0; }
+.profielkop h1 { font-size: clamp(1.7rem, 6vw, 4rem); }
+.profiel .klopt { color: inherit !important; }
+.stand { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.6rem, 1fr)); gap: 1.2rem 1.3rem; margin: 1.2rem 0 0; }
+.stand div { border-top: 5px solid var(--inkt); padding-top: .5rem; display: flex; flex-direction: column-reverse; justify-content: flex-end; }
+.stand dd { margin: 0; font: 400 1.9rem/1.1 "Bowlby", sans-serif; }
+.stand dt { color: var(--grijs); font-weight: 600; }
+.matchlijst { list-style: none; padding: 0; margin: 1.2rem 0 0; }
+.matchlijst li { display: grid; grid-template-columns: 5rem 1fr auto; align-items: center; gap: .3rem 1rem; padding: .7rem 0 .7rem .8rem; border-bottom: 2px solid var(--lijn); border-left: 8px solid var(--lijn); }
+.matchlijst .gewonnen { border-left-color: var(--goud); }
+.matchlijst b { font: 400 1.4rem/1 "Bowlby", sans-serif; }
+.matchlijst strong { font: 700 1.3rem/1.2 "Barlow C", sans-serif; }
+.matchlijst span { display: block; color: var(--grijs); }
+.matchlijst strong span { display: inline; color: inherit; }
+.zoek { max-width: 26rem; margin-top: 1rem; }
+
 footer { max-width: 86rem; margin: 4rem auto 0; padding: 1.4rem clamp(1rem, 4vw, 3rem) 2.4rem; color: var(--grijs); font-size: .95rem; }
 footer a { color: inherit; }
 footer strong { color: var(--inkt); }
@@ -148,6 +222,9 @@ footer strong { color: var(--inkt); }
 @media (max-width: 620px) {
   .aanmelden form { grid-template-columns: 1fr; }
   .focus { flex-basis: 100%; }
+  #ranglijst th:last-child, #ranglijst td:last-child { display: none; }
+  .matchlijst li { grid-template-columns: 3.6rem 1fr; }
+  .matchlijst button { grid-column: 2; justify-self: start; min-height: 2.75rem; }
   .livekaart { padding: .6rem .5rem; gap: .5rem; border-width: 6px; }
   .livekaart .kant { flex-direction: column; align-items: flex-start; }
   .livekaart .kant.b { flex-direction: column; align-items: flex-end; }

@@ -26,8 +26,14 @@
 <main id="inhoud">
   <p id="melding" class="melding" role="status" hidden></p>
 
+  <section id="prijzen" class="prijzen" hidden>
+    <h2>Te winnen</h2>
+    <ol id="prijslijst"></ol>
+  </section>
+
   <section id="aanmelden" class="aanmelden" hidden>
     <h2 id="aanmeldkop">Meld je aan</h2>
+    <p id="volmelding" class="melding" hidden>Alle plekken zijn bezet. Je kunt je nog aanmelden voor de reservelijst.</p>
     <form id="formulier" novalidate>
       <div class="veld">
         <label for="f-naam">Minecraft-naam</label>
@@ -43,14 +49,20 @@
         <label for="f-spec">Specialiteit</label>
         <select id="f-spec" name="specialiteit" required><option value="">Kies waar je het best in bent</option></select>
       </div>
-      <div class="veld" id="veld-maat" hidden>
-        <label for="f-maat">Teamgenoot (mag leeg blijven)</label>
-        <input id="f-maat" name="maat" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="17">
-        <p class="hulp">Vul een Minecraft-naam in. Je teamgenoot meldt zich zelf ook aan. Laat je het leeg, dan loten we iemand.</p>
+      <div class="veld" id="veld-team" hidden>
+        <label for="f-team">Team (mag leeg blijven)</label>
+        <input id="f-team" name="team" list="teams" autocomplete="off" spellcheck="false" maxlength="20" aria-describedby="teamhulp">
+        <datalist id="teams"></datalist>
+        <p class="hulp" id="teamhulp"></p>
       </div>
+      <fieldset class="veld tiers" id="veld-kleur" hidden>
+        <legend>Kleur van je team</legend>
+        <div id="kleuren" class="kleuren"></div>
+      </fieldset>
       <fieldset class="veld tiers">
         <legend>Je hoogste tier</legend>
         <div id="tiers" class="tier-rooster"></div>
+        <p class="hulp">De server zoekt je tier op bij MCTiers, PvPTiers en SubTiers.</p>
       </fieldset>
       <p id="formfout" class="formfout" role="alert" hidden></p>
       <button type="submit" id="verstuur">Meld me aan</button>
@@ -75,6 +87,17 @@
   <section id="spelers" hidden>
     <h2 id="spelerskop">Wie doen er mee?</h2>
     <ul id="spelerlijst" class="spelerlijst"></ul>
+    <div id="reserves" hidden><h3>Reservelijst</h3><ul id="reservelijst" class="spelerlijst"></ul></div>
+  </section>
+
+  <section id="ranglijst" hidden>
+    <h2>Ranglijst</h2>
+    <p class="uitleg">Over alle toernooien. Meedoen is 5 punten, een match winnen 10, de finale halen 25 extra en het toernooi winnen 50 extra.</p>
+    <div class="tabelvak"><table>
+      <thead><tr><th scope="col">Plek</th><th scope="col">Speler</th><th scope="col">Punten</th><th scope="col">Titels</th><th scope="col">Winst / verlies</th></tr></thead>
+      <tbody id="rangrijen"></tbody>
+    </table></div>
+    <button type="button" id="meer">Toon iedereen</button>
   </section>
 
   <section id="eerder" hidden>
@@ -83,11 +106,14 @@
   </section>
 </main>
 
+<dialog id="uitslag" class="uitslag"></dialog>
 <footer>
   <p id="serverip" hidden></p>
   <p>Niet verbonden aan Mojang of Microsoft. <a href="beheer.html">Beheer</a></p>
 </footer>
 <script src="config.js"></script>
+<script src="basis.js"></script>
+<script src="kaart.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

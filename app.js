@@ -1,45 +1,27 @@
 (() => {
   "use strict";
-  const C = window.FPT;
+  const { C, NAAM, KLEUREN, el, zelfde, gezicht, tierTekst, naarSpeler, datum, uur, tier: tierVak, pop, api } = window.B;
   const $ = (id) => document.getElementById(id);
   const TIERS = ["HT1", "HT2", "HT3", "HT4", "HT5", "LT1", "LT2", "LT3", "LT4", "LT5"];
   const VOLGORDE = ["HT1", "LT1", "HT2", "LT2", "HT3", "LT3", "HT4", "LT4", "HT5", "LT5", "GEEN"];
-  const NAAM = /^\.?[A-Za-z0-9_]{3,16}$/;
 
   let toernooi = null, spelers = [], sleutel = "", focus = false, gekozenRonde = null, mislukt = 0;
 
   // ---- hulp ----
 
-  /** Maakt een element. Tekst gaat altijd via textContent, dus namen kunnen nooit code worden. */
-  function el(tag, attrs = {}, ...kinderen) {
-    const e = document.createElement(tag);
-    for (const [k, v] of Object.entries(attrs)) {
-      if (v === null || v === undefined || v === false) continue;
-      if (k === "class") e.className = v;
-      else if (k in e && k !== "list") e[k] = v;
-      else e.setAttribute(k, v);
-    }
-    e.append(...kinderen.filter((k) => k !== null && k !== undefined));
-    return e;
-  }
   const bewaard = {
     lees() { try { return localStorage.getItem("fpt-naam") || ""; } catch { return ""; } },
     schrijf(n) { try { localStorage.setItem("fpt-naam", n); } catch { /* dan niet */ } },
   };
   let ik = bewaard.lees();
-  const zelfde = (a, b) => a.toLowerCase() === b.toLowerCase();
-  const tierTekst = (t) => (t === "GEEN" ? "geen tier" : t);
-  const skin = (n) => (n.startsWith("Test_") || n.startsWith(".") ? "MHF_Steve" : encodeURIComponent(n));
-  const gezicht = (n) => el("img", { src: `https://mc-heads.net/avatar/${skin(n)}/88`, alt: "", loading: "lazy", width: 44, height: 44 });
-
-  async function api(pad, opties = {}) {
-    const r = await fetch(`${C.supabaseUrl}/rest/v1/${pad}`, {
-      ...opties, cache: "no-store",
-      headers: { apikey: C.sleutel, "Content-Type": "application/json" },
-      signal: AbortSignal.timeout(12000),
-    });
-    if (!r.ok) throw new Error(`HTTP ${r.status}`);
-    return r.json();
+  const ploeg = (t) => t.naam || t.spelers.join(" & ");
+  const vorm = (t) => `${t.team_grootte}v${t.team_grootte}`;
+  /** Wie er meedoen en wie er reserve staan. Tijdens het toernooi tellen de teams, want reserves kunnen ingevallen zijn. */
+  function verdeel() {
+    const t = toernooi, teams = t.staat?.teams;
+    if (!teams?.length) return [spelers.slice(0, t.max_spelers), spelers.slice(t.max_spelers)];
+    const mee = new Set(teams.flatMap((x) => x.spelers.map((n) => n.toLowerCase())));
+    return [spelers.filter((x) => mee.has(x.naam.toLowerCase())), spelers.filter((x) => !mee.has(x.naam.toLowerCase()))];
   }
 
   // ---- ophalen ----
@@ -53,7 +35,7 @@
         if (kop) {
           const [t, s] = await Promise.all([
             api(`toernooien?select=*&id=eq.${kop.id}`),
-            api(`inschrijvingen?select=naam,specialiteit,tier,maat&toernooi_id=eq.${kop.id}&order=id`),
+            api(`inschrijvingen?select=naam,specialiteit,tier,team,kleur,tier_bron,tier_echt&toernooi_id=eq.${kop.id}&order=id`),
           ]);
           toernooi = t[0] || null;
           spelers = s;
@@ -63,6 +45,7 @@
         }
         sleutel = nieuw;
         teken();
+        ranglijst();
         if (toernooi?.fase === "klaar") eerdere();
       }
       if (mislukt > 0) melding("");
@@ -92,13 +75,19 @@
     document.title = t ? `${t.naam}` : "Fabian PvP Toernooi";
     $("titel").textContent = t ? t.naam : "Fabian PvP Toernooi";
     $("feiten").textContent = t
-      ? `${t.specialiteit}, ${t.team_grootte === 2 ? "2v2" : "1v1"}, best of ${t.best_of}` + (t.best_of_finale !== t.best_of ? ` met een finale best of ${t.best_of_finale}` : "")
+      ? `${t.specialiteit}, ${vorm(t)}, best of ${t.best_of}` + (t.best_of_finale !== t.best_of ? ` met een finale best of ${t.best_of_finale}` : "")
       : "Er staat nu geen toernooi gepland. Kom snel terug!";
     klok();
     podium();
     $("aanmelden").hidden = !t || t.fase !== "open";
     $("aanmeldkop").textContent = spelers.some((s) => ik && zelfde(s.naam, ik)) ? "Nog iemand aanmelden?" : "Meld je aan";
-    $("veld-maat").hidden = !t || t.team_grootte !== 2;
+    $("veld-team").hidden = !t || t.team_grootte < 2;
+    if (t) teamKeuze();
+    $("volmelding").hidden = !t || spelers.length < t.max_spelers;
+    const prijzen = t?.staat?.prijzen || [];
+    if (t && t.fase !== "open") $("bracket").after($("prijzen")); else $("aanmelden").before($("prijzen"));
+    $("prijzen").hidden = !prijzen.some(Boolean);
+    $("prijslijst").replaceChildren(...prijzen.map((x, i) => x && el("li", { class: `p${i + 1}` }, el("span", {}, `${i + 1}e plek`), el("strong", {}, x))).filter(Boolean));
     tekenBracket();
     tekenSpelers();
   }
@@ -115,14 +104,6 @@
   }
   setInterval(klok, 1000);
 
-  function pop(naam) {
-    const f = el("div", { class: "figuur" });
-    if (!naam || !NAAM.test(naam)) { f.append(el("div", { class: "leegpop" })); return f; }
-    const img = el("img", { src: `https://mc-heads.net/body/${skin(naam)}/300`, alt: `Skin van ${naam}` });
-    img.onerror = () => f.replaceChildren(el("div", { class: "leegpop" }));
-    f.append(img);
-    return f;
-  }
   function hoek(kleur, naam, onder, leeg) {
     return el("div", { class: `hoek ${kleur}` }, el("p", { class: "plaat" }, naam || leeg, onder ? el("small", {}, onder) : null), pop(naam));
   }
@@ -134,7 +115,8 @@
     if (t.fase === "klaar") {
       const w = winnaar();
       p.replaceChildren(w ? el("div", { class: "kampioen" },
-        el("p", { class: "plaat" }, w.spelers.join(" & ")), el("p", { class: "bij" }, w.spelers.length > 1 ? "Kampioenen van dit toernooi" : "Kampioen van dit toernooi"),
+        el("p", { class: "plaat" }, ploeg(w)), el("p", { class: "bij" }, w.spelers.length > 1 ? `Kampioenen: ${w.spelers.join(", ")}` : "Kampioen van dit toernooi"),
+        el("button", { type: "button", class: "kaartknop", onclick: () => toonUitslag(rondes().at(-1)[0]) }, "Uitslag van de finale"),
         el("div", { class: "figuren" }, ...w.spelers.map(pop))) : el("p", { class: "rust" }, "Dit toernooi eindigde zonder winnaar."));
       return;
     }
@@ -162,7 +144,7 @@
   }
 
   function liveKaart(m) {
-    const kant = (id, k) => { const t = team(id); return el("div", { class: `kant ${k}` }, gezicht(t.spelers[0]), el("span", {}, t.spelers.join(" & "))); };
+    const kant = (id, k) => { const t = team(id); return el("div", { class: `kant ${k}` }, gezicht(t.spelers[0]), el("span", { title: t.spelers.join(", ") }, ploeg(t))); };
     return el("div", { class: "livekaart" }, kant(m.a, "a"),
       el("div", { class: "stand" }, el("b", {}, m.st === "bezig" ? `${m.sa} - ${m.sb}` : "vs"), el("span", {}, m.st === "bezig" ? rondeNaam(rondeVan(m)) : "maken zich klaar")),
       kant(m.b, "b"));
@@ -192,15 +174,22 @@
     return uit;
   }
 
+  function toonUitslag(m) {
+    const kant = (id, score) => { const t = team(id); return { naam: ploeg(t), spelers: t.spelers, score, wint: m.w === id }; };
+    window.Kaart.toon({ kop: rondeNaam(rondeVan(m)), onder: `${toernooi.naam}, ${toernooi.specialiteit}`, links: kant(m.a, m.sa), rechts: kant(m.b, m.sb) }, toernooi.id, m.id);
+  }
+
   function matchVak(m, kant, mijn) {
     const rij = (id, score) => {
       const t = team(id), ikzelf = t && mijn && t === mijn;
-      const tekst = t ? t.spelers.join(" & ") : id === -1 ? "vrij" : "nog onbekend";
+      const tekst = t ? ploeg(t) : id === -1 ? "vrij" : "nog onbekend";
       const klas = ["rij", !t && "leeg", m.st === "klaar" && t && (m.w === id ? "winst" : "verlies"), ikzelf && "ik"].filter(Boolean).join(" ");
-      return el("div", { class: klas }, el("span", { title: tekst }, tekst), t && !vrij(m) && m.st !== "wacht" ? el("b", {}, String(score)) : null);
+      return el("div", { class: klas, kleur: t?.kleur }, t?.kleur ? el("i", { class: "vlag" }) : null, el("span", { title: t ? t.spelers.join(", ") : tekst }, tekst), t && !vrij(m) && m.st !== "wacht" ? el("b", {}, String(score)) : null);
     };
     const live = m.st === "bezig" || m.st === "oproep";
-    const vak = el("div", { class: `match ${kant}${live ? " live" : ""}` }, rij(m.a, m.sa), rij(m.b, m.sb));
+    const uitslag = m.st === "klaar" && m.a > 0 && m.b > 0 && !vrij(m);
+    const vak = el(uitslag ? "button" : "div", { class: `match ${kant}${live ? " live" : ""}`, ...(uitslag ? { type: "button", title: "Bekijk de uitslag", onclick: () => toonUitslag(m) } : {}) }, rij(m.a, m.sa), rij(m.b, m.sb));
+    if (m.st === "wacht" && m.rond) vak.append(el("p", { class: "rond" }, `rond ${uur(m.rond)}`));
     if (live) vak.append(el("p", { class: "nu" }, m.st === "bezig" ? "Nu live" : "Maken zich klaar"));
     return vak;
   }
@@ -287,12 +276,12 @@
       return;
     }
     const m = alle().find((x) => (x.a === mijn.id || x.b === mijn.id) && x.st !== "klaar");
-    const wie = mijn.spelers.join(" & ");
+    const wie = ploeg(mijn);
     if (!m) r.textContent = winnaar() === mijn ? `${wie}: kampioen!` : `${wie}: uitgeschakeld.`;
     else {
       const ander = team(m.a === mijn.id ? m.b : m.a), naam = rondeNaam(rondeVan(m)).toLowerCase();
-      r.textContent = m.st === "bezig" ? `${wie}: nu live in de ${naam} tegen ${ander.spelers.join(" & ")}.`
-        : `${wie}: ${naam.startsWith("ronde") ? naam : "de " + naam} tegen ${ander ? ander.spelers.join(" & ") : "een nog onbekende tegenstander"}.`;
+      r.textContent = m.st === "bezig" ? `${wie}: nu live in de ${naam} tegen ${ploeg(ander)}.`
+        : `${wie}: ${naam.startsWith("ronde") ? naam : "de " + naam} tegen ${ander ? ploeg(ander) : "een nog onbekende tegenstander"}.${m.st === "wacht" && m.rond ? ` Je bent rond ${uur(m.rond)} aan de beurt.` : ""}`;
     }
     r.hidden = false;
   }
@@ -324,27 +313,59 @@
     const t = toernooi;
     $("spelers").hidden = !t || (!spelers.length && t.fase !== "open");
     if (!t) return;
-    $("spelerskop").textContent = t.fase === "open" ? `${spelers.length} van de ${t.max_spelers} plekken bezet` : `${spelers.length} spelers`;
+    const [mee, reserve] = verdeel(), klaar = t.fase === "bezig" || t.fase === "klaar";
+    $("spelerskop").textContent = t.fase === "open" ? `${mee.length} van de ${t.max_spelers} plekken bezet` : `${mee.length} spelers`;
     const eruit = new Set();
     alle().forEach((m) => { if (m.st === "klaar") [m.a, m.b].forEach((id) => { if (id > 0 && id !== m.w) team(id).spelers.forEach((s) => eruit.add(s.toLowerCase())); }); });
-    const l = [...spelers].sort((a, b) => VOLGORDE.indexOf(a.tier) - VOLGORDE.indexOf(b.tier));
-    $("spelerlijst").replaceChildren(...(l.length ? l.map((s) => el("li", { class: [eruit.has(s.naam.toLowerCase()) && "uit", ik && zelfde(s.naam, ik) && "ik"].filter(Boolean).join(" ") },
-      gezicht(s.naam), el("div", {}, el("strong", {}, s.naam), el("span", {}, `${s.specialiteit} ${tierTekst(s.tier)}` + (t.team_grootte === 2 && s.maat ? `, met ${s.maat}` : "")))))
-      : [el("li", {}, "Nog niemand. Wees de eerste.")]));
+    const teamVan = (s) => { const x = t.staat?.teams?.find((q) => q.spelers.some((n) => zelfde(n, s.naam))); return x ? { naam: x.naam, kleur: x.kleur } : { naam: s.team, kleur: s.kleur }; };
+    const rij = (s, i) => {
+      const q = t.team_grootte > 1 ? teamVan(s) : {};
+      return el("li", { class: [eruit.has(s.naam.toLowerCase()) && "uit", ik && zelfde(s.naam, ik) && "ik"].filter(Boolean).join(" ") },
+        gezicht(s.naam), el("div", {}, el("strong", {}, naarSpeler(s.naam)), tierVak(s), q.naam ? el("span", { class: "teamnaam", kleur: q.kleur }, el("i", { class: "vlag" }), q.naam) : null, i === undefined ? null : el("span", {}, `Reserve ${i + 1}`)));
+    };
+    const l = [...mee].sort((a, b) => VOLGORDE.indexOf(a.tier) - VOLGORDE.indexOf(b.tier));
+    $("spelerlijst").replaceChildren(...(l.length ? l.map((s) => rij(s)) : [el("li", {}, "Nog niemand. Wees de eerste.")]));
+    $("reserves").hidden = !reserve.length || klaar;
+    $("reservelijst").replaceChildren(...reserve.map(rij));
   }
+
+  let alles = false;
+  async function ranglijst() {
+    try {
+      const l = await api(`ranglijst?select=plek,naam,punten,titels,gewonnen,verloren&order=plek.asc&limit=${alles ? 200 : 10}`);
+      $("ranglijst").hidden = !l.length;
+      $("meer").hidden = alles || l.length < 10;
+      $("rangrijen").replaceChildren(...l.map((s) => el("tr", { class: [s.plek <= 3 && `p${s.plek}`, ik && zelfde(s.naam, ik) && "ik"].filter(Boolean).join(" ") },
+        el("td", { class: "plek" }, String(s.plek)), el("th", { scope: "row" }, gezicht(s.naam), naarSpeler(s.naam)), el("td", { class: "punten" }, String(s.punten)),
+        el("td", {}, String(s.titels)), el("td", {}, `${s.gewonnen} / ${s.verloren}`))));
+    } catch { /* dit blok blijft dan zoals het was */ }
+  }
+  $("meer").addEventListener("click", () => { alles = true; ranglijst(); });
 
   async function eerdere() {
     try {
       const l = await api("toernooien?select=id,naam,specialiteit,team_grootte,kampioen,bijgewerkt&fase=eq.klaar&kampioen=not.is.null&order=aangemaakt.desc&limit=10");
       $("eerder").hidden = !l.length;
-      $("kampioenen").replaceChildren(...l.map((t) => el("li", {}, gezicht(t.kampioen.split(" & ")[0]), el("strong", {}, t.kampioen),
-        el("span", {}, `${t.naam}, ${t.specialiteit}, ${new Date(t.bijgewerkt).toLocaleDateString("nl-NL", { day: "numeric", month: "long", year: "numeric" })}`))));
+      $("kampioenen").replaceChildren(...l.map((t) => el("li", {}, t.team_grootte === 1 ? gezicht(t.kampioen) : null, el("strong", {}, t.team_grootte === 1 ? naarSpeler(t.kampioen) : t.kampioen),
+        el("span", {}, `${t.naam}, ${t.specialiteit}, ${datum(t.bijgewerkt)}`))));
     } catch { /* niet erg: dit blok blijft dan weg */ }
   }
 
   // ---- aanmelden ----
 
+  /** Vult de lijst met bestaande teams en laat zien bij wie je komt. Bestaat het team al, dan ligt de kleur vast. */
+  function teamKeuze() {
+    const teams = new Map();
+    spelers.forEach((s) => { if (s.team) teams.set(s.team.toLowerCase(), [...(teams.get(s.team.toLowerCase()) || []), s]); });
+    $("teams").replaceChildren(...[...teams.values()].filter((l) => l.length < toernooi.team_grootte).map((l) => el("option", { value: l[0].team })));
+    const l = teams.get($("f-team").value.trim().toLowerCase()), typt = $("f-team").value.trim();
+    $("teamhulp").textContent = l ? (l.length >= toernooi.team_grootte ? `${l[0].team} is al vol.` : `Je komt bij ${l.map((s) => s.naam).join(" en ")}.`)
+      : typt ? "Nieuw team. Kies hieronder een kleur." : `Teams zijn ${toernooi.team_grootte} spelers. Kies een team of verzin een naam. Laat je het leeg, dan loten we er een.`;
+    $("veld-kleur").hidden = !typt || !!l || toernooi.team_grootte < 2;
+  }
+
   function bouwFormulier() {
+    $("kleuren").append(...Object.keys(KLEUREN).map((k) => el("label", { kleur: k }, el("input", { type: "radio", name: "kleur", value: k }), el("span", {}, k))));
     $("f-spec").append(...C.specialiteiten.map((s) => el("option", { value: s }, s)));
     const knop = (t, tekst, klas) => el("label", { class: klas }, el("input", { type: "radio", name: "tier", value: t }), el("span", {}, tekst));
     $("tiers").append(...TIERS.map((t) => knop(t, t)), knop("GEEN", "Nog geen tier", "geen"));
@@ -353,6 +374,7 @@
     $("formulier").addEventListener("input", (e) => {
       e.target.removeAttribute("aria-invalid");
       formFout("");
+      if (e.target.id === "f-team") teamKeuze();
       clearTimeout(wacht);
       wacht = setTimeout(() => { if (toernooi?.fase === "open") duel(); }, e.target.id === "f-naam" ? 500 : 0);
     });
@@ -361,7 +383,7 @@
   function formFout(tekst, veld) {
     $("formfout").textContent = tekst;
     $("formfout").hidden = !tekst;
-    const id = { naam: "f-naam", echte_naam: "f-echt", specialiteit: "f-spec", maat: "f-maat" }[veld];
+    const id = { naam: "f-naam", echte_naam: "f-echt", specialiteit: "f-spec", team: "f-team" }[veld];
     if (id) { $(id).setAttribute("aria-invalid", "true"); $(id).focus(); }
     else if (veld === "tier") document.querySelector('input[name="tier"]').focus();
   }
@@ -369,7 +391,7 @@
   $("formulier").addEventListener("submit", async (e) => {
     e.preventDefault();
     const naam = $("f-naam").value.trim(), echt = $("f-echt").value.trim(), spec = $("f-spec").value;
-    const tier = document.querySelector('input[name="tier"]:checked')?.value, maat = $("f-maat").value.trim();
+    const tier = document.querySelector('input[name="tier"]:checked')?.value, groep = $("f-team").value.trim();
     if (!NAAM.test(naam)) return formFout("Vul een geldige Minecraft-naam in: 3 tot 16 letters, cijfers of _.", "naam");
     if (!echt) return formFout("Vul je naam in.", "echte_naam");
     if (!spec) return formFout("Kies je specialiteit.", "specialiteit");
@@ -378,16 +400,14 @@
     $("verstuur").disabled = true;
     $("verstuur").textContent = "Bezig met aanmelden";
     try {
-      const r = await api("rpc/aanmelden", {
-        method: "POST",
-        body: JSON.stringify({ p_toernooi: toernooi.id, p_naam: naam, p_echte_naam: echt, p_specialiteit: spec, p_tier: tier, p_maat: toernooi.team_grootte === 2 && maat ? maat : null }),
-      });
+      const r = await api("rpc/aanmelden2", { p_toernooi: toernooi.id, p_naam: naam, p_echte_naam: echt, p_specialiteit: spec, p_tier: tier,
+        p_team: toernooi.team_grootte > 1 && groep ? groep : null, p_kleur: document.querySelector('input[name="kleur"]:checked')?.value || null });
       if (!r.ok) { formFout(r.fout, r.veld); return; }
       ik = r.naam;
       bewaard.schrijf(ik);
       e.target.reset();
       $("f-naam").value = "";
-      melding(`${ik} is aangemeld. Kom op tijd online: je wordt vanzelf opgeroepen als je aan de beurt bent.`);
+      melding(r.reserve ? `${ik} staat op de reservelijst, plek ${r.reserve}. Valt er iemand af, dan schuif je vanzelf door. Kom ook gewoon online: wie er niet is, wordt vervangen.` : `${ik} is aangemeld. Kom op tijd online: je wordt vanzelf opgeroepen als je aan de beurt bent.`);
       await ververs();
       scrollTo({ top: 0, behavior: "smooth" });
     } catch {
@@ -404,6 +424,7 @@
   let breedte = innerWidth;
   addEventListener("resize", () => { if (innerWidth !== breedte) { breedte = innerWidth; tekenBracket(); } });
   bouwFormulier();
+  ranglijst();
   eerdere();
   lus();
 })();

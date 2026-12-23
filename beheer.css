@@ -56,3 +56,7 @@ dialog::backdrop { background: rgba(27, 36, 64, .65); }
 dialog form { display: flex; justify-content: flex-end; gap: .6rem; margin-top: 1.4rem; }
 .toast { position: fixed; left: 50%; bottom: 1.2rem; transform: translateX(-50%); background: var(--inkt); color: var(--wit); padding: .9rem 1.2rem; font-weight: 600; max-width: min(92vw, 34rem); z-index: 5; border-left: 8px solid var(--goud); }
 .toast.fout { border-color: var(--rood); } .toast.goed { border-color: #21a057; }
+.wisuitleg { margin: 1.3rem 0 .8rem; }
+.groep { border: 0; padding: 0; margin: 1.6rem 0 0; }
+.groep legend { font: 700 1.2rem/1.2 "Barlow C", sans-serif; padding: 0; }
+.vak form .raster { margin-top: 1.6rem; }

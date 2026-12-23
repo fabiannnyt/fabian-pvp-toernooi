@@ -156,7 +156,7 @@
   const info = () => d.server?.data || {};
   const rondes = () => d.toernooi?.staat?.rondes || [];
   const team = (id) => (id > 0 ? d.toernooi.staat.teams[id - 1] : null);
-  const teamNaam = (id) => team(id)?.spelers.join(" & ") || "nog onbekend";
+  const teamNaam = (id) => (team(id) ? team(id).naam || team(id).spelers.join(" & ") : "nog onbekend");
   function rondeNaam(r) {
     const over = rondes().length - r;
     return { 1: "Finale", 2: "Halve finale", 3: "Kwartfinale", 4: "Achtste finale" }[over] || `Ronde ${r + 1}`;
@@ -247,6 +247,13 @@
     });
   }
 
+  function prijsVak(prijzen, ok) {
+    const l = [0, 1, 2].map((n) => el("input", { id: `p-${n}`, maxLength: 60, value: prijzen[n] || "", autocomplete: "off" }));
+    return el("form", { onsubmit: (e) => { e.preventDefault(); document.activeElement.blur(); doe("instelling", { veld: "prijzen", waarde: l.map((x) => x.value.trim()) }, "Prijzen opgeslagen."); } },
+      el("div", { class: "raster" }, ...l.map((x, n) => el("div", { class: "veld" }, el("label", { htmlFor: x.id }, `Prijs voor plek ${n + 1}`), x))),
+      el("div", { class: "knoppen" }, el("button", { type: "submit", class: "stil", disabled: !ok }, "Prijzen opslaan")));
+  }
+
   function tekenInstellingen(t, i, ok) {
     const s = i.instellingen;
     blok("instellingen", t && s ? [t.naam, t.fase, t.specialiteit, t.team_grootte, t.best_of, t.best_of_finale, t.max_spelers, t.kit, t.start_op, s, i.kits, ok] : null, () => {
@@ -267,21 +274,27 @@
       const start = el("input", { type: "datetime-local", value: lokaal, disabled: !ok || vast, onchange: (e) => { const w = e.target.value; e.target.blur(); zet("start_op", w ? new Date(w).toISOString() : null); } });
       return [el("h2", {}, "Instellingen"), vast ? el("p", {}, "Teams en best of staan vast zolang het toernooi loopt.") : null,
         el("div", { class: "raster" }, veld("Naam", naam),
-          keuze("Teams", "team_grootte", t.team_grootte, [[1, "1v1"], [2, "2v2"]], true, vast),
+          keuze("Teams", "team_grootte", t.team_grootte, [1, 2, 3, 4, 5].map((x) => [x, `${x}v${x}`]), true, vast),
           keuze("Matches", "best_of", t.best_of, bo, true, vast), keuze("Finale", "best_of_finale", t.best_of_finale, bo, true, vast),
-          keuze("Kit", "kit", t.kit, (i.kits || []).map((k) => [k, k])),
+          s.kits ? null : keuze("Kit", "kit", t.kit, (i.kits || []).map((k) => [k, k])),
           keuze("Specialiteit", "specialiteit", t.specialiteit, C.specialiteiten.map((x) => [x, x])),
           keuze("Maximum spelers", "max_spelers", t.max_spelers, [4, 8, 16, 32, 64, 128, 256].map((x) => [x, String(x)]), true),
           keuze("Verlies bij afwezigheid na", "afwezig", s.afwezig, [[30, "30 seconden"], [60, "1 minuut"], [120, "2 minuten"], [180, "3 minuten"], [300, "5 minuten"], [600, "10 minuten"]], true),
           keuze("Tijdslimiet per ronde", "ronde_limiet", s.ronde_limiet, [[0, "Geen"], ...[3, 5, 10, 15, 20].map((x) => [x, `${x} minuten`])], true),
           s.aftellen ? keuze("Aftellen per ronde", "aftellen", s.aftellen, [3, 5, 10, 15].map((x) => [x, `${x} seconden`]), true) : null,
           s.aftellen ? keuze("Rust tussen twee matches", "rust", s.rust, [[0, "Geen"], [15, "15 seconden"], [30, "30 seconden"], [60, "1 minuut"], [120, "2 minuten"], [300, "5 minuten"]], true) : null,
+          s.tier_check ? keuze("Tiers controleren", "tier_check", s.tier_check, [["corrigeren", "Ja, en corrigeren"], ["tonen", "Alleen laten zien"], ["uit", "Nee"]]) : null,
           veld("Starttijd", start)),
+        s.kits ? el("fieldset", { class: "groep" }, el("legend", {}, "Kits"), el("p", {}, "Eén kit: iedereen speelt altijd daarmee. Meer kits: elke ronde een willekeurige, nooit twee keer dezelfde tegen één tegenstander."),
+          el("div", { class: "raster" }, ...(i.kits || []).map((k) => el("label", { class: "vink" }, el("input", { type: "checkbox", checked: s.kits.includes(k), disabled: !ok || (s.kits.length === 1 && s.kits[0] === k),
+            onchange: (e) => zet("kits", e.target.checked ? [...s.kits, k] : s.kits.filter((x) => x !== k)) }), k)))) : null,
+        s.prijzen ? prijsVak(s.prijzen, ok) : null,
         el("div", { class: "raster" }, vink("Automatisch starten op de starttijd", "auto_start", s.auto_start, vast || !t.start_op), vink("Spelers melden zich klaar", "klaar_check", s.klaar_check),
           vink("Sterksten komen elkaar laat tegen", "seed_op_tier", s.seed_op_tier, vast), vink("Blokken plaatsen mag", "bouwen", s.bouwen), vink("Arena slopen mag", "slopen", s.slopen),
           vink("Leven herstelt door eten", "natuurlijk_herstel", s.natuurlijk_herstel),
-          ...(s.aftellen ? [vink("Spelers delen hun kit zelf in", "kit_indeling", s.kit_indeling), vink("Honger", "honger", s.honger), vink("Teamgenoot raken kan (2v2)", "team_schade", s.team_schade),
-            vink("Meekijken mag", "kijkers", s.kijkers), vink("Willekeurige arena", "arena_willekeurig", s.arena_willekeurig), vink("Spelers gloeien door muren", "gloeien", s.gloeien)] : []))];
+          ...(s.aftellen ? [vink("Spelers delen hun kit zelf in", "kit_indeling", s.kit_indeling), vink("Honger", "honger", s.honger), vink("Teamgenoot raken kan", "team_schade", s.team_schade),
+            vink("Meekijken mag", "kijkers", s.kijkers), vink("Willekeurige arena", "arena_willekeurig", s.arena_willekeurig), vink("Spelers gloeien door muren", "gloeien", s.gloeien)] : []),
+          ...(s.kits ? [vink("Finaleshow, iedereen kan rondvliegen", "finale_show", s.finale_show), vink("Reserves vallen in bij de start", "reserve_invallen", s.reserve_invallen, vast)] : []))];
     });
   }
 
@@ -291,20 +304,20 @@
       const uit = [el("h2", {}, `Spelers (${d.spelers.length})`)];
       if (voor) {
         const inv = (id, extra = {}) => el("input", { id, autocomplete: "off", spellcheck: false, ...extra });
-        const naam = inv("v-naam", { maxLength: 17 }), echt = inv("v-echt", { maxLength: 40 }), maat = inv("v-maat", { maxLength: 17 });
+        const naam = inv("v-naam", { maxLength: 17 }), echt = inv("v-echt", { maxLength: 40 }), groep = inv("v-team", { maxLength: 20 });
         const spec = el("select", { id: "v-spec" }, ...C.specialiteiten.map((x) => el("option", { value: x, selected: x === t.specialiteit }, x)));
         const tier = el("select", { id: "v-tier" }, ...TIERS.map((x) => el("option", { value: x, selected: x === "GEEN" }, x === "GEEN" ? "Geen tier" : x)));
         const v = (l, e) => el("div", { class: "veld" }, el("label", { htmlFor: e.id }, l), e);
         uit.push(el("form", { class: "voeg", onsubmit: (e) => {
           e.preventDefault();
           document.activeElement.blur();
-          doe("voegtoe", { naam: naam.value.trim(), echte_naam: echt.value.trim() || null, specialiteit: spec.value, tier: tier.value, maat: maat.value.trim() || null }, `${naam.value.trim()} staat op de lijst.`);
-        } }, v("Minecraft-naam", naam), v("Echte naam", echt), v("Specialiteit", spec), v("Tier", tier), t.team_grootte === 2 ? v("Teamgenoot", maat) : null,
+          doe("voegtoe", { naam: naam.value.trim(), echte_naam: echt.value.trim() || null, specialiteit: spec.value, tier: tier.value, team: groep.value.trim() || null }, `${naam.value.trim()} staat op de lijst.`);
+        } }, v("Minecraft-naam", naam), v("Echte naam", echt), v("Specialiteit", spec), v("Tier", tier), t.team_grootte > 1 ? v("Team", groep) : null,
         el("button", { type: "submit", disabled: !ok }, "Toevoegen")));
       }
-      uit.push(el("ul", { class: "rijen" }, ...(d.spelers.length ? d.spelers.map((s) => el("li", {},
+      uit.push(el("ul", { class: "rijen" }, ...(d.spelers.length ? d.spelers.map((s, n) => el("li", {},
         el("div", { class: "info" }, el("strong", { class: online.has(s.naam.toLowerCase()) ? "online" : "", title: online.has(s.naam.toLowerCase()) ? "Online" : "Offline" }, s.naam),
-          el("small", {}, [s.echte_naam || (d.standaard ? null : "naam onbekend"), `${s.specialiteit} ${s.tier === "GEEN" ? "geen tier" : s.tier}`, s.maat && `met ${s.maat}`].filter(Boolean).join(", "))),
+          el("small", {}, [s.echte_naam || (d.standaard ? null : "naam onbekend"), `${s.specialiteit} ${s.tier === "GEEN" ? "geen tier" : s.tier}`, s.team && `team ${s.team}`, s.tier_bron === "-" ? "staat op geen tierlijst" : s.tier_bron?.length > 1 && (s.tier === s.tier_echt ? `klopt met ${s.tier_bron}` : `${s.tier_bron} zegt ${s.tier_echt}`), voor && n >= t.max_spelers && `reserve ${n + 1 - t.max_spelers}`].filter(Boolean).join(", "))),
         el("div", { class: "knoppen" }, voor ? knop("Verwijderen", () => zeker(`${s.naam} van de lijst halen?`, "Verwijderen", "verwijder", { naam: s.naam }, `${s.naam} is verwijderd.`), "stil klein", !ok)
           : t.fase === "bezig" ? knop("Diskwalificeren", () => zeker(`${s.naam} diskwalificeren? De tegenstander gaat door.`, "Diskwalificeren", "dq", { naam: s.naam }, `${s.naam} ligt eruit.`), "stil klein", !ok) : null)))
         : [el("li", {}, "Nog geen aanmeldingen.")])));
@@ -312,6 +325,7 @@
     });
   }
 
+  $("wisranglijst").addEventListener("click", () => zeker("De hele ranglijst en alle profielen wissen? Alle uitslagen verdwijnen en dit kan niet terug.", "Wissen", "wisranglijst", {}, "Ranglijst en profielen zijn leeg."));
   $("wis").addEventListener("click", () => zeker("Alle afgelopen en gestopte toernooien van de site wissen? Dit kan niet terug.", "Wissen", "wis", {}, "De site is opgeruimd."));
 
   if (token) open(); else naarLogin();
