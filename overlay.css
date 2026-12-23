@@ -55,12 +55,13 @@ body.demo { background: #56728a; }
 .regel { grid-column: 1 / -1; justify-self: center; background: var(--inkt); padding: 7px 24px 9px; font-size: 27px; white-space: nowrap; display: flex; gap: 24px; }
 .regel b { color: var(--goud); }
 
-.inzet { position: absolute; left: 610px; width: 700px; background: var(--wit); color: var(--inkt); padding: 10px 18px 14px; transition: opacity .3s, visibility .3s, top .3s; }
-.inzet p { display: grid; grid-template-columns: 1fr auto 1fr; align-items: baseline; font-size: 27px; font-weight: 700; margin-bottom: 7px; gap: 14px; }
-.inzet p span:last-child { text-align: right; }
-.inzet p b { font-weight: 600; font-size: 24px; }
-.meter { height: 16px; background: var(--blauw); }
+.inzet { position: absolute; left: 560px; width: 800px; background: var(--wit); color: var(--inkt); padding: 10px 18px 14px; transition: opacity .3s, visibility .3s, top .3s; }
+.inzet p { display: flex; justify-content: space-between; gap: 24px; font-size: 32px; line-height: 1; font-weight: 700; margin-bottom: 9px; white-space: nowrap; }
+.inzet p.pot { justify-content: center; font-size: 24px; font-weight: 600; margin: 9px 0 0; }
+.meter { position: relative; height: 36px; background: var(--blauw); color: var(--wit); }
 .meter i { display: block; height: 100%; width: 50%; background: var(--rood); transition: width .6s; }
+.meter b { position: absolute; top: 3px; left: 12px; font-size: 28px; line-height: 1; }
+.meter b + b { left: auto; right: 12px; }
 #ia { color: var(--rood); } #ib { color: var(--blauw); }
 
 .momenten { position: absolute; top: 250px; width: 520px; display: grid; gap: 10px; }
