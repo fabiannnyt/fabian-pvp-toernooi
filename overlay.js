@@ -6,7 +6,7 @@
   const kop = (n) => el("img", { src: `https://mc-heads.net/avatar/${skin(n)}/128`, alt: "" });
   const tijd = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
   const toon = (e, aan) => e.classList.toggle("weg", !aan);
-  let vorm = "", vormPlaat = "", rijen = {}, gehad = new Set(), eerste = true;
+  let vorm = "", vormPlaat = "", rijen = {}, gehad = new Set(), eerste = true, stemMatch = null, stemTot = 0;
 
   // De overlay is op 1920 bij 1080 gemaakt en schaalt mee met de bron in OBS.
   const schaal = () => { $("beeld").style.transform = `scale(${Math.min(innerWidth / 1920, innerHeight / 1080)})`; };
@@ -67,7 +67,9 @@
 
   function inzet(d) {
     const i = d.inzet, tot = i ? i.a + i.b : 0;
-    toon($("inzet"), !!i && (i.open || (tot > 0 && d.staat !== "afgelopen")));
+    // Na het sluiten blijft de uitslag nog 5 seconden staan, daarna is het beeld weer vrij.
+    if (i && i.open) { stemMatch = d.id; stemTot = Date.now() + 5000; }
+    toon($("inzet"), !!i && (i.open || (tot > 0 && d.staat !== "afgelopen" && stemMatch === d.id && Date.now() < stemTot)));
     if (!i) return;
     const p = tot ? Math.round((i.a / tot) * 100) : 50;
     $("inzet").style.top = `${$("balk").offsetTop + $("balk").offsetHeight + 14}px`;
