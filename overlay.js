@@ -169,6 +169,29 @@
     }, 1000);
   }
 
+  // ---- zichzelf bijwerken ----
+  // Kijkt elke minuut of er een nieuwe versie online staat. Dezelfde link in OBS blijft dus altijd goed.
+  const BESTANDEN = ["overlay.html", "overlay.css", "config.js", "basis.js", "overlay.js"];
+  let nieuweVersie = false;
+  // "reload" zet de nieuwe bestanden meteen in de cache, anders zou herladen nog 10 minuten de oude pakken.
+  const versie = async (cache) => (await Promise.all(BESTANDEN.map(async (b) => {
+    const r = await fetch(b, { cache, signal: AbortSignal.timeout(12000) });
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    return r.text();
+  }))).join("\n");
+  async function bijwerken() {
+    let draait = null, vorige = null;
+    for (;;) {
+      try {
+        draait ??= await versie("force-cache");      // wat deze pagina zelf geladen heeft
+        const nu = await versie("reload");
+        nieuweVersie = nu !== draait && nu === vorige;   // twee keer hetzelfde gezien: alles staat er compleet op
+        vorige = nu;
+      } catch { nieuweVersie = false; }               // geen verbinding: gewoon zo laten staan
+      await new Promise((k) => setTimeout(k, 60000));
+    }
+  }
+
   // ---- live ----
   let laatste = null, sinds = Date.now();
   async function haal() {
@@ -179,8 +202,9 @@
       const stil = Date.now() - sinds > 12000;     // server uit of caster gestopt: dan niets tonen
       teken(stil ? { modus: "uit" } : r.data);
       if (stil || r.data.modus === "uit") wacht = 3000;
+      if (nieuweVersie && (stil || r.data.modus !== "match")) return location.reload();   // nooit tijdens een match
     } catch { if (Date.now() - sinds > 12000) teken({ modus: "uit" }); }
     setTimeout(haal, wacht);
   }
-  if (demo) voorbeeld(); else haal();
+  if (demo) voorbeeld(); else { haal(); bijwerken(); }
 })();
