@@ -11,7 +11,7 @@
   try { p = await api("rpc/profiel", { p_naam: naam }); } catch { melding("Het profiel laden lukte niet. Ververs de pagina om het opnieuw te proberen."); return; }
   const s = p.stand;
   $("naam").textContent = s?.naam || p.aanmelding?.naam || naam;
-  if (p.aanmelding) $("onder").replaceChildren(tier(p.aanmelding));
+  if (p.aanmelding) $("onder").replaceChildren(tier(p.aanmelding) || "");
   if (!s) { melding(p.aanmelding ? `${p.aanmelding.naam} is aangemeld, maar speelde nog geen match.` : `Van ${naam} zijn nog geen uitslagen bewaard.`); return; }
   $("punten").textContent = `Plek ${s.plek} op de ranglijst, ${s.punten} punten`;
   $("punten").hidden = false;

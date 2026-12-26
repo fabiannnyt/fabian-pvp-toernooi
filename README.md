@@ -1,7 +1,8 @@
 # Fabian PvP Toernooi: website
 
-Aanmelden en live bracket. Gewone HTML, CSS en JavaScript, gemaakt voor GitHub Pages (elke push naar `main` publiceert).
+Alleen om te kijken: live bracket, je eigen voortgang en statistieken. Aanmelden kan alleen in de game, bij de NPC in de lobby (vanaf plugin 1.17.0). Gewone HTML, CSS en JavaScript, gemaakt voor GitHub Pages (elke push naar `main` publiceert).
 
+- `index.html?naam=...`: opent meteen de voortgang van die speler. De plugin stuurt deze link na het aanmelden.
 - `beheer.html`: adminpagina met login. Opdrachten lopen via de database naar de plugin (vanaf versie 1.1.0) en verlopen na 45 seconden als de server uit staat.
 - Admins staan in de tabel `intern.admins`, wachtwoorden alleen als hash.
 - `speler.html?naam=...`: profiel van een speler. `kaart.js` maakt de uitslagkaart, `basis.js` is gedeelde code.

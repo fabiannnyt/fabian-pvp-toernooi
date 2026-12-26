@@ -1,8 +1,7 @@
 (() => {
   "use strict";
-  const { C, NAAM, KLEUREN, el, zelfde, gezicht, tierTekst, naarSpeler, datum, uur, tier: tierVak, pop, api } = window.B;
+  const { C, NAAM, el, zelfde, gezicht, naarSpeler, datum, uur, tier: tierVak, pop, api } = window.B;
   const $ = (id) => document.getElementById(id);
-  const TIERS = ["HT1", "HT2", "HT3", "HT4", "HT5", "LT1", "LT2", "LT3", "LT4", "LT5"];
   const VOLGORDE = ["HT1", "LT1", "HT2", "LT2", "HT3", "LT3", "HT4", "LT4", "HT5", "LT5", "GEEN"];
 
   let toernooi = null, spelers = [], sleutel = "", focus = false, gekozenRonde = null, mislukt = 0;
@@ -13,7 +12,10 @@
     lees() { try { return localStorage.getItem("fpt-naam") || ""; } catch { return ""; } },
     schrijf(n) { try { localStorage.setItem("fpt-naam", n); } catch { /* dan niet */ } },
   };
-  let ik = bewaard.lees();
+  // De link uit de game heeft je naam er al in staan.
+  const uitLink = (new URLSearchParams(location.search).get("naam") || "").trim();
+  if (NAAM.test(uitLink)) bewaard.schrijf(uitLink);
+  let ik = NAAM.test(uitLink) ? uitLink : bewaard.lees();
   const ploeg = (t) => t.naam || t.spelers.join(" & ");
   const vorm = (t) => `${t.team_grootte}v${t.team_grootte}`;
   /** Wie er meedoen en wie er reserve staan. Tijdens het toernooi tellen de teams, want reserves kunnen ingevallen zijn. */
@@ -46,6 +48,7 @@
         sleutel = nieuw;
         teken();
         ranglijst();
+        haalStand();
         if (toernooi?.fase === "klaar") eerdere();
       }
       if (mislukt > 0) melding("");
@@ -79,14 +82,10 @@
       : "Er staat nu geen toernooi gepland. Kom snel terug!";
     klok();
     podium();
-    $("aanmelden").hidden = !t || t.fase !== "open";
-    $("aanmeldkop").textContent = spelers.some((s) => ik && zelfde(s.naam, ik)) ? "Nog iemand aanmelden?" : "Meld je aan";
-    $("veld-team").hidden = !t || t.team_grootte < 2;
-    if (t) teamKeuze();
-    $("volmelding").hidden = !t || spelers.length < t.max_spelers;
     const prijzen = (t?.staat?.prijzen || []).map((x, i) => x && el("span", {}, el("b", {}, `${i + 1}e`), ` ${x}`)).filter(Boolean);
     $("prijzen").hidden = !prijzen.length;
     $("prijzen").replaceChildren("Te winnen: ", ...prijzen);
+    tekenVolg();
     tekenBracket();
     tekenSpelers();
   }
@@ -128,17 +127,13 @@
   }
 
   function duel() {
-    const naam = $("f-naam").value.trim() || ik;
-    const zelf = spelers.find((s) => zelfde(s.naam, naam));
-    const anderen = spelers.filter((s) => !zelfde(s.naam, naam));
+    const zelf = spelers.find((s) => zelfde(s.naam, ik));
+    const anderen = spelers.filter((s) => !zelfde(s.naam, ik));
     const ander = anderen.length ? anderen[Math.floor(Date.now() / 6e5) % anderen.length] : null;
-    const tier = document.querySelector('input[name="tier"]:checked')?.value;
-    const spec = $("f-spec").value;
-    const info = (s) => `${s.specialiteit} ${tierTekst(s.tier)}`;
     $("podium").replaceChildren(el("div", { class: "duel" },
-      hoek("rood", NAAM.test(naam) ? naam : "", zelf ? `${info(zelf)}, doet mee` : [spec, tier && tierTekst(tier)].filter(Boolean).join(" ") || null, "Jij"),
+      hoek("rood", ik, zelf ? "doet mee" : null, "Jij"),
       el("p", { class: "tegen" }, "vs"),
-      hoek("blauw", ander?.naam, ander && info(ander), "Wie durft?")));
+      hoek("blauw", ander?.naam, ander && "doet mee", "Wie durft?")));
   }
 
   function liveKaart(m) {
@@ -147,6 +142,105 @@
       el("div", { class: "stand" }, el("b", {}, m.st === "bezig" ? `${m.sa} - ${m.sb}` : "vs"), el("span", {}, m.st === "bezig" ? rondeNaam(rondeVan(m)) : "maken zich klaar")),
       kant(m.b, "b"));
   }
+
+  // ---- jouw voortgang ----
+
+  let stand = null;      // jouw regel van de ranglijst
+
+  async function haalStand() {
+    const naam = ik;
+    if (!naam) return;
+    try {
+      const p = await api("rpc/profiel", { p_naam: naam });
+      if (naam === ik) { stand = p.stand; tekenVolg(); }
+    } catch { /* dan zonder cijfers */ }
+  }
+
+  function volg(naam) {
+    ik = naam;
+    stand = null;
+    focus = false;
+    bewaard.schrijf(naam);
+    history.replaceState(null, "", naam ? `?naam=${encodeURIComponent(naam)}` : location.pathname);
+    if (toernooi) teken(); else tekenVolg();
+    haalStand();
+    ranglijst();
+  }
+
+  function tekenVolg() {
+    const t = toernooi, mee = ik && spelers.find((s) => zelfde(s.naam, ik));
+    $("volgform").hidden = !!ik;
+    $("voortgang").hidden = !ik;
+    $("meedoen").hidden = t?.fase !== "open" || !!mee;
+    $("namen").replaceChildren(...spelers.map((s) => el("option", { value: s.naam })));
+    if (!ik) return;
+    const naam = mee?.naam || stand?.naam || ik, v = voortgang(mee);
+    if ($("v-naam").textContent !== naam) { $("v-naam").textContent = naam; $("v-gezicht").replaceChildren(gezicht(naam)); }
+    $("voortgang").className = `voortgang ${v.soort || ""}`;
+    $("v-kop").textContent = v.kop;
+    $("v-tekst").textContent = v.tekst || "";
+    $("v-stappen").hidden = !v.stappen?.length;
+    $("v-stappen").replaceChildren(...(v.stappen || []));
+    $("v-stand").hidden = !stand;
+    if (stand) $("v-stand").replaceChildren(...[["Plek op de ranglijst", stand.plek], ["Punten", stand.punten], ["Matches gewonnen", `${stand.gewonnen} van ${stand.gewonnen + stand.verloren}`], ["Titels", stand.titels]]
+      .map(([k, w]) => el("div", {}, el("dt", {}, k), el("dd", {}, String(w)))));
+    $("v-profiel").href = `speler.html?naam=${encodeURIComponent(naam)}`;
+  }
+
+  /** Waar jij nu staat in het toernooi: een kop, een regel uitleg en al je rondes. */
+  function voortgang(mee) {
+    const t = toernooi, mijn = mijnTeam();
+    if (!t || t.fase === "geannuleerd") return { kop: "Er is nu geen toernooi" };
+    if (mijn) return inBracket(mijn);
+    const plek = mee ? spelers.indexOf(mee) + 1 - t.max_spelers : 0;
+    if (t.fase === "bezig" || t.fase === "klaar") return mee ? { kop: "Je staat reserve", tekst: "Alle plekken in de bracket zijn bezet." } : { kop: "Je doet niet mee aan dit toernooi", tekst: "Klopt je naam? Kijk of hij precies zo is als in de game." };
+    if (!mee) return { kop: "Je bent nog niet aangemeld" };
+    if (plek > 0) return { kop: `Je bent reserve ${plek}`, tekst: "Valt er iemand af, dan schuif je vanzelf door. Kom ook gewoon online." };
+    return { kop: "Je doet mee", tekst: "Zodra het toernooi begint, zie je hier je tegenstander. Kom op tijd online, je wordt vanzelf opgeroepen.", soort: "goed" };
+  }
+
+  function inBracket(mijn) {
+    const mijne = rondes().flatMap((r, i) => r.map((m, j) => ({ m, i, j })).filter((x) => x.m.a === mijn.id || x.m.b === mijn.id));
+    const stappen = mijne.map(({ m, i, j }) => stap(mijn, m, i, j));
+    const nu = mijne.find((x) => x.m.st !== "klaar"), laatste = mijne.at(-1);
+    const uit = (soort, kop, tekst) => ({ soort, kop, tekst, stappen });
+    if (!nu) {
+      if (winnaar() === mijn) return uit("goed", "Je bent kampioen!", `Je won ${toernooi.naam}.`);
+      return uit("eruit", laatste.i === rondes().length - 1 && laatste.m.w > 0 ? "Je bent tweede geworden" : `Uitgeschakeld in ${inRonde(laatste.i)}`, toernooi.fase === "klaar" ? "Het toernooi is afgelopen." : "Je kunt de rest van het toernooi hieronder volgen.");
+    }
+    const { m, i, j } = nu, tegen = tegenstander(mijn, m, i, j);
+    if (m.st === "bezig") return uit("nu", `Je speelt nu: ${eigenStand(mijn, m)}`, `Tegen ${tegen} in ${inRonde(i)}.`);
+    if (m.st === "oproep") return uit("nu", "Je bent aan de beurt!", `Meld je klaar in de game. Je speelt tegen ${tegen} in ${inRonde(i)}.`);
+    return uit("goed", m.rond ? `Je speelt rond ${uur(m.rond)}` : "Je volgende match komt eraan", `Tegen ${tegen} in ${inRonde(i)}.${toernooi.staat.gepauzeerd ? " Het toernooi is nu even gepauzeerd." : ""}`);
+  }
+
+  function stap(mijn, m, i, j) {
+    const klaar = m.st === "klaar", won = m.w === mijn.id;
+    const tekst = vrij(m) ? "Vrije ronde, je gaat meteen door" : klaar ? `${won ? "Gewonnen van" : m.w > 0 ? "Verloren van" : "Niet gespeeld tegen"} ${tegenstander(mijn, m, i, j)}` : `Tegen ${tegenstander(mijn, m, i, j)}`;
+    return el("li", { class: klaar ? (won ? "gewonnen" : "verloren") : "nog" }, el("b", {}, vrij(m) ? "vrij" : m.st === "wacht" ? (m.rond ? uur(m.rond) : "straks") : m.st === "oproep" ? "nu" : eigenStand(mijn, m)),
+      el("div", {}, el("strong", {}, tekst), el("span", {}, rondeNaam(i))),
+      klaar && !vrij(m) && m.a > 0 && m.b > 0 ? el("button", { type: "button", class: "stil", onclick: () => toonUitslag(m) }, "Uitslag") : null);
+  }
+
+  const eigenStand = (mijn, m) => (m.a === mijn.id ? `${m.sa}-${m.sb}` : `${m.sb}-${m.sa}`);
+  const inRonde = (i) => { const n = rondeNaam(i).toLowerCase(); return n.startsWith("ronde") ? n : `de ${n}`; };
+
+  /** De tegenstander, of wie het nog kan worden als de match ervoor nog bezig is. */
+  function tegenstander(mijn, m, i, j) {
+    const id = m.a === mijn.id ? m.b : m.a, ander = team(id);
+    if (ander) return ploeg(ander);
+    const vorige = i > 0 ? rondes()[i - 1][2 * j + (m.a === mijn.id ? 1 : 0)] : null, a = vorige && team(vorige.a), b = vorige && team(vorige.b);
+    return a && b ? `de winnaar van ${ploeg(a)} en ${ploeg(b)}` : "een nog onbekende tegenstander";
+  }
+
+  $("volgform").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const n = $("f-volg").value.trim(), goed = NAAM.test(n);
+    $("volgfout").textContent = goed ? "" : "Vul een geldige Minecraft-naam in: 3 tot 16 letters, cijfers of _.";
+    $("volgfout").hidden = goed;
+    if (goed) volg(n);
+  });
+  $("andernaam").addEventListener("click", () => { volg(""); $("f-volg").value = ""; $("f-volg").focus(); });
 
   // ---- bracket ----
 
@@ -196,14 +290,12 @@
     const R = rondes().length;
     $("bracket").hidden = !R;
     if (!R) return;
-    $("focus").hidden = $("rondeknoppen").hidden = R < 2;
+    $("rondeknoppen").hidden = R < 2;
     const mijn = mijnTeam(), route = mijn ? pad(mijn.id) : new Set();
     const smal = matchMedia("(max-width: 860px)").matches;
-    if (document.activeElement !== $("f-focus")) $("f-focus").value = ik;
-    $("namen").replaceChildren(...toernooi.staat.teams.flatMap((t) => t.spelers).map((n) => el("option", { value: n })));
+    $("focusknop").hidden = !mijn || R < 2;
     $("focusknop").textContent = focus ? "Toon alles" : "Focus op mij";
     $("focusknop").setAttribute("aria-pressed", String(focus));
-    routeTekst(mijn);
 
     const s = $("schema");
     s.classList.toggle("gefocust", focus && !!mijn);
@@ -267,24 +359,6 @@
     s.scrollLeft = links;
   }
 
-  function routeTekst(mijn) {
-    const r = $("route");
-    if (!mijn) {
-      r.hidden = !focus;
-      r.textContent = ik ? `${ik} doet niet mee aan dit toernooi.` : "Vul je Minecraft-naam in om jouw route te zien.";
-      return;
-    }
-    const m = alle().find((x) => (x.a === mijn.id || x.b === mijn.id) && x.st !== "klaar");
-    const wie = ploeg(mijn);
-    if (!m) r.textContent = winnaar() === mijn ? `${wie}: kampioen!` : `${wie}: uitgeschakeld.`;
-    else {
-      const ander = team(m.a === mijn.id ? m.b : m.a), naam = rondeNaam(rondeVan(m)).toLowerCase();
-      r.textContent = m.st === "bezig" ? `${wie}: nu live in de ${naam} tegen ${ploeg(ander)}.`
-        : `${wie}: ${naam.startsWith("ronde") ? naam : "de " + naam} tegen ${ander ? ploeg(ander) : "een nog onbekende tegenstander"}.${m.st === "wacht" && m.rond ? ` Je bent rond ${uur(m.rond)} aan de beurt.` : ""}`;
-    }
-    r.hidden = false;
-  }
-
   function naarMij() {
     const mijn = mijnTeam();
     if (!mijn) return;
@@ -295,14 +369,9 @@
     if (vak) s.scrollTo({ left: vak.offsetLeft - s.clientWidth / 2 + vak.offsetWidth / 2, behavior: "smooth" });
   }
 
-  $("focus").addEventListener("submit", (e) => {
-    e.preventDefault();
-    const n = $("f-focus").value.trim();
-    focus = !(focus && zelfde(n, ik));
-    ik = n;
-    bewaard.schrijf(n);
+  $("focusknop").addEventListener("click", () => {
+    focus = !focus;
     tekenBracket();
-    tekenSpelers();
     if (focus) naarMij();
   });
 
@@ -324,7 +393,7 @@
         gezicht(s.naam), el("div", {}, el("strong", {}, naarSpeler(s.naam)), tierVak(s), q.naam ? el("span", { class: "teamnaam", kleur: q.kleur }, el("i", { class: "vlag" }), q.naam) : null, i === undefined ? null : el("span", {}, `Reserve ${i + 1}`)));
     };
     const l = [...mee].sort((a, b) => VOLGORDE.indexOf(a.tier) - VOLGORDE.indexOf(b.tier));
-    $("spelerlijst").replaceChildren(...(l.length ? l.map((s) => rij(s)) : [el("li", {}, "Nog niemand. Wees de eerste.")]));
+    $("spelerlijst").replaceChildren(...(l.length ? l.map((s) => rij(s)) : [el("li", {}, "Nog niemand. Meld je aan in de game en wees de eerste.")]));
     $("reserves").hidden = !reserve.length || klaar;
     $("reservelijst").replaceChildren(...reserve.map(rij));
   }
@@ -351,79 +420,13 @@
     } catch { /* niet erg: dit blok blijft dan weg */ }
   }
 
-  // ---- aanmelden ----
-
-  /** Vult de lijst met bestaande teams en laat zien bij wie je komt. Bestaat het team al, dan ligt de kleur vast. */
-  function teamKeuze() {
-    const teams = new Map();
-    spelers.forEach((s) => { if (s.team) teams.set(s.team.toLowerCase(), [...(teams.get(s.team.toLowerCase()) || []), s]); });
-    $("teams").replaceChildren(...[...teams.values()].filter((l) => l.length < toernooi.team_grootte).map((l) => el("option", { value: l[0].team })));
-    const l = teams.get($("f-team").value.trim().toLowerCase()), typt = $("f-team").value.trim();
-    $("teamhulp").textContent = l ? (l.length >= toernooi.team_grootte ? `${l[0].team} is al vol.` : `Je komt bij ${l.map((s) => s.naam).join(" en ")}.`)
-      : typt ? "Nieuw team. Kies hieronder een kleur." : `Teams zijn ${toernooi.team_grootte} spelers. Kies een team of verzin een naam. Laat je het leeg, dan loten we er een.`;
-    $("veld-kleur").hidden = !typt || !!l || toernooi.team_grootte < 2;
-  }
-
-  function bouwFormulier() {
-    $("kleuren").append(...Object.keys(KLEUREN).map((k) => el("label", { kleur: k }, el("input", { type: "radio", name: "kleur", value: k }), el("span", {}, k))));
-    $("f-spec").append(...C.specialiteiten.map((s) => el("option", { value: s }, s)));
-    const knop = (t, tekst, klas) => el("label", { class: klas }, el("input", { type: "radio", name: "tier", value: t }), el("span", {}, tekst));
-    $("tiers").append(...TIERS.map((t) => knop(t, t)), knop("GEEN", "Nog geen tier", "geen"));
-    $("f-naam").value = ik;
-    let wacht;
-    $("formulier").addEventListener("input", (e) => {
-      e.target.removeAttribute("aria-invalid");
-      formFout("");
-      if (e.target.id === "f-team") teamKeuze();
-      clearTimeout(wacht);
-      wacht = setTimeout(() => { if (toernooi?.fase === "open") duel(); }, e.target.id === "f-naam" ? 500 : 0);
-    });
-  }
-
-  function formFout(tekst, veld) {
-    $("formfout").textContent = tekst;
-    $("formfout").hidden = !tekst;
-    const id = { naam: "f-naam", echte_naam: "f-echt", specialiteit: "f-spec", team: "f-team" }[veld];
-    if (id) { $(id).setAttribute("aria-invalid", "true"); $(id).focus(); }
-    else if (veld === "tier") document.querySelector('input[name="tier"]').focus();
-  }
-
-  $("formulier").addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const naam = $("f-naam").value.trim(), echt = $("f-echt").value.trim(), spec = $("f-spec").value;
-    const tier = document.querySelector('input[name="tier"]:checked')?.value, groep = $("f-team").value.trim();
-    if (!NAAM.test(naam)) return formFout("Vul een geldige Minecraft-naam in: 3 tot 16 letters, cijfers of _.", "naam");
-    if (!echt) return formFout("Vul je naam in.", "echte_naam");
-    if (!spec) return formFout("Kies je specialiteit.", "specialiteit");
-    if (!tier) return formFout("Kies je tier, of 'Nog geen tier'.", "tier");
-    formFout("");
-    $("verstuur").disabled = true;
-    $("verstuur").textContent = "Bezig met aanmelden";
-    try {
-      const r = await api("rpc/aanmelden2", { p_toernooi: toernooi.id, p_naam: naam, p_echte_naam: echt, p_specialiteit: spec, p_tier: tier,
-        p_team: toernooi.team_grootte > 1 && groep ? groep : null, p_kleur: document.querySelector('input[name="kleur"]:checked')?.value || null });
-      if (!r.ok) { formFout(r.fout, r.veld); return; }
-      ik = r.naam;
-      bewaard.schrijf(ik);
-      e.target.reset();
-      $("f-naam").value = "";
-      melding(r.reserve ? `${ik} staat op de reservelijst, plek ${r.reserve}. Valt er iemand af, dan schuif je vanzelf door. Kom ook gewoon online: wie er niet is, wordt vervangen.` : `${ik} is aangemeld. Kom op tijd online: je wordt vanzelf opgeroepen als je aan de beurt bent.`);
-      await ververs();
-      scrollTo({ top: 0, behavior: "smooth" });
-    } catch {
-      formFout("Aanmelden lukte niet door een verbindingsprobleem. Probeer het nog eens.");
-    } finally {
-      $("verstuur").disabled = false;
-      $("verstuur").textContent = "Meld me aan";
-    }
-  });
-
   // ---- start ----
 
   if (C.serverIp) { $("serverip").append("Server: ", el("strong", {}, C.serverIp)); $("serverip").hidden = false; }
   let breedte = innerWidth;
   addEventListener("resize", () => { if (innerWidth !== breedte) { breedte = innerWidth; tekenBracket(); } });
-  bouwFormulier();
+  tekenVolg();
+  haalStand();
   ranglijst();
   eerdere();
   lus();

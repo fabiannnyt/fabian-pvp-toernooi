@@ -1,7 +1,6 @@
 (() => {
   "use strict";
   const C = window.FPT, $ = (id) => document.getElementById(id);
-  const TIERS = ["HT1", "LT1", "HT2", "LT2", "HT3", "LT3", "HT4", "LT4", "HT5", "LT5", "GEEN"];
   const opslag = {
     get: () => { try { return sessionStorage.getItem("fpt-beheer"); } catch { return null; } },
     set: (v) => { try { v ? sessionStorage.setItem("fpt-beheer", v) : sessionStorage.removeItem("fpt-beheer"); } catch { /* dan alleen in het geheugen */ } },
@@ -283,7 +282,7 @@
           keuze("Tijdslimiet per ronde", "ronde_limiet", s.ronde_limiet, [[0, "Geen"], ...[3, 5, 10, 15, 20].map((x) => [x, `${x} minuten`])], true),
           s.aftellen ? keuze("Aftellen per ronde", "aftellen", s.aftellen, [3, 5, 10, 15].map((x) => [x, `${x} seconden`]), true) : null,
           s.aftellen ? keuze("Rust tussen twee matches", "rust", s.rust, [[0, "Geen"], [15, "15 seconden"], [30, "30 seconden"], [60, "1 minuut"], [120, "2 minuten"], [300, "5 minuten"]], true) : null,
-          s.tier_check ? keuze("Tiers controleren", "tier_check", s.tier_check, [["corrigeren", "Ja, en corrigeren"], ["tonen", "Alleen laten zien"], ["uit", "Nee"]]) : null,
+          s.tier_check ? keuze("Tiers opzoeken voor de seeding", "tier_check", s.tier_check === "uit" ? "uit" : "corrigeren", [["corrigeren", "Ja"], ["uit", "Nee"]]) : null,
           veld("Starttijd", start)),
         s.kits ? el("fieldset", { class: "groep" }, el("legend", {}, "Kits"), el("p", {}, "Eén kit: iedereen speelt altijd daarmee. Meer kits: elke ronde een willekeurige, nooit twee keer dezelfde tegen één tegenstander."),
           el("div", { class: "raster" }, ...(i.kits || []).map((k) => el("label", { class: "vink" }, el("input", { type: "checkbox", checked: s.kits.includes(k), disabled: !ok || (s.kits.length === 1 && s.kits[0] === k),
@@ -305,19 +304,17 @@
       if (voor) {
         const inv = (id, extra = {}) => el("input", { id, autocomplete: "off", spellcheck: false, ...extra });
         const naam = inv("v-naam", { maxLength: 17 }), echt = inv("v-echt", { maxLength: 40 }), groep = inv("v-team", { maxLength: 20 });
-        const spec = el("select", { id: "v-spec" }, ...C.specialiteiten.map((x) => el("option", { value: x, selected: x === t.specialiteit }, x)));
-        const tier = el("select", { id: "v-tier" }, ...TIERS.map((x) => el("option", { value: x, selected: x === "GEEN" }, x === "GEEN" ? "Geen tier" : x)));
         const v = (l, e) => el("div", { class: "veld" }, el("label", { htmlFor: e.id }, l), e);
         uit.push(el("form", { class: "voeg", onsubmit: (e) => {
           e.preventDefault();
           document.activeElement.blur();
-          doe("voegtoe", { naam: naam.value.trim(), echte_naam: echt.value.trim() || null, specialiteit: spec.value, tier: tier.value, team: groep.value.trim() || null }, `${naam.value.trim()} staat op de lijst.`);
-        } }, v("Minecraft-naam", naam), v("Echte naam", echt), v("Specialiteit", spec), v("Tier", tier), t.team_grootte > 1 ? v("Team", groep) : null,
+          doe("voegtoe", { naam: naam.value.trim(), echte_naam: echt.value.trim() || null, team: groep.value.trim() || null }, `${naam.value.trim()} staat op de lijst.`);
+        } }, v("Minecraft-naam", naam), v("Echte naam", echt), t.team_grootte > 1 ? v("Team", groep) : null,
         el("button", { type: "submit", disabled: !ok }, "Toevoegen")));
       }
       uit.push(el("ul", { class: "rijen" }, ...(d.spelers.length ? d.spelers.map((s, n) => el("li", {},
         el("div", { class: "info" }, el("strong", { class: online.has(s.naam.toLowerCase()) ? "online" : "", title: online.has(s.naam.toLowerCase()) ? "Online" : "Offline" }, s.naam),
-          el("small", {}, [s.echte_naam || (d.standaard ? null : "naam onbekend"), `${s.specialiteit} ${s.tier === "GEEN" ? "geen tier" : s.tier}`, s.team && `team ${s.team}`, s.tier_bron === "-" ? "staat op geen tierlijst" : s.tier_bron?.length > 1 && (s.tier === s.tier_echt ? `klopt met ${s.tier_bron}` : `${s.tier_bron} zegt ${s.tier_echt}`), voor && n >= t.max_spelers && `reserve ${n + 1 - t.max_spelers}`].filter(Boolean).join(", "))),
+          el("small", {}, [s.echte_naam || (d.standaard ? null : "naam onbekend"), s.tier === "GEEN" ? "geen tier" : s.tier_bron?.length > 1 ? `${s.tier} op ${s.tier_bron}` : s.tier, s.team && `team ${s.team}`, voor && n >= t.max_spelers && `reserve ${n + 1 - t.max_spelers}`].filter(Boolean).join(", "))),
         el("div", { class: "knoppen" }, voor ? knop("Verwijderen", () => zeker(`${s.naam} van de lijst halen?`, "Verwijderen", "verwijder", { naam: s.naam }, `${s.naam} is verwijderd.`), "stil klein", !ok)
           : t.fase === "bezig" ? knop("Diskwalificeren", () => zeker(`${s.naam} diskwalificeren? De tegenstander gaat door.`, "Diskwalificeren", "dq", { naam: s.naam }, `${s.naam} ligt eruit.`), "stil klein", !ok) : null)))
         : [el("li", {}, "Nog geen aanmeldingen.")])));

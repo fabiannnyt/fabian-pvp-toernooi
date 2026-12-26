@@ -22,17 +22,15 @@ window.B = (() => {
   const isTest = (n) => n.startsWith("Test_");
   const skin = (n) => (isTest(n) || n.startsWith(".") ? "MHF_Steve" : encodeURIComponent(n));
   const gezicht = (n) => el("img", { src: `https://mc-heads.net/avatar/${skin(n)}/88`, alt: "", loading: "lazy", width: 44, height: 44 });
-  const tierTekst = (t) => (t === "GEEN" ? "geen tier" : t);
   const naarSpeler = (n) => (isTest(n) ? el("span", {}, n) : el("a", { href: `speler.html?naam=${encodeURIComponent(n)}` }, n));
   const datum = (d) => new Date(d).toLocaleDateString("nl-NL", { day: "numeric", month: "long", year: "numeric" });
   const uur = (s) => new Date(s * 1000).toLocaleTimeString("nl-NL", { hour: "2-digit", minute: "2-digit" });
   const getal = (x) => Number(x).toLocaleString("nl-NL", { maximumFractionDigits: 1 });
 
-  /** Tier met erachter of hij klopt met de tierlijsten. */
+  /** De tier die de plugin gevonden heeft. Zonder tier staat er niets. */
   function tier(s) {
-    const op = s.tier_bron && s.tier_bron.length > 1, klopt = op && s.tier === s.tier_echt;
-    return el("span", {}, `${s.specialiteit} ${tierTekst(s.tier)}`,
-      klopt ? el("span", { class: "klopt", title: `Gecontroleerd via ${s.tier_bron}` }, "gecontroleerd") : op ? `, volgens ${s.tier_bron} ${s.tier_echt}` : null);
+    if (!s.tier || s.tier === "GEEN") return null;
+    return el("span", {}, s.tier_bron?.length > 1 ? `${s.tier} op ${s.tier_bron}` : s.tier);
   }
 
   function pop(naam) {
@@ -53,5 +51,5 @@ window.B = (() => {
     return r.json();
   }
 
-  return { C, NAAM, KLEUREN, el, zelfde, isTest, skin, gezicht, tierTekst, naarSpeler, datum, uur, getal, tier, pop, api };
+  return { C, NAAM, el, zelfde, isTest, skin, gezicht, naarSpeler, datum, uur, getal, tier, pop, api };
 })();

@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fabian PvP Toernooi</title>
-<meta name="description" content="Meld je aan voor het Fabian PvP Toernooi en volg de bracket live.">
+<meta name="description" content="Volg het Fabian PvP Toernooi live: de bracket, je eigen matches en alle statistieken.">
 <meta property="og:title" content="Fabian PvP Toernooi">
-<meta property="og:description" content="Meld je aan en volg de bracket live.">
+<meta property="og:description" content="Volg de bracket en je eigen matches live.">
 <meta name="theme-color" content="#1b2440">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/bowlby-one-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -27,55 +27,32 @@
 <main id="inhoud">
   <p id="melding" class="melding" role="status" hidden></p>
 
-  <section id="aanmelden" class="aanmelden" hidden>
-    <h2 id="aanmeldkop">Meld je aan</h2>
-    <p id="volmelding" class="melding" hidden>Alle plekken zijn bezet. Je kunt je nog aanmelden voor de reservelijst.</p>
-    <form id="formulier" novalidate>
-      <div class="veld">
-        <label for="f-naam">Minecraft-naam</label>
-        <input id="f-naam" name="naam" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="17" required>
-        <p class="hulp" id="h-naam">Precies zoals in-game. Hiermee herkent de server je.</p>
+  <section id="volg" class="volg">
+    <form id="volgform" class="volgform">
+      <h2><label for="f-volg">Volg je eigen toernooi</label></h2>
+      <p>Vul je Minecraft-naam in. Dan zie je wanneer je speelt, tegen wie, en hoe je het doet.</p>
+      <div class="focus">
+        <input id="f-volg" list="namen" placeholder="Minecraft-naam" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="17" aria-describedby="volgfout">
+        <datalist id="namen"></datalist>
+        <button type="submit">Volg mij</button>
       </div>
-      <div class="veld">
-        <label for="f-echt">Je naam</label>
-        <input id="f-echt" name="echte_naam" autocomplete="given-name" maxlength="40" required>
-        <p class="hulp">Alleen de organisatie ziet deze naam.</p>
-      </div>
-      <div class="veld">
-        <label for="f-spec">Specialiteit</label>
-        <select id="f-spec" name="specialiteit" required><option value="">Kies waar je het best in bent</option></select>
-      </div>
-      <div class="veld" id="veld-team" hidden>
-        <label for="f-team">Team (mag leeg blijven)</label>
-        <input id="f-team" name="team" list="teams" autocomplete="off" spellcheck="false" maxlength="20" aria-describedby="teamhulp">
-        <datalist id="teams"></datalist>
-        <p class="hulp" id="teamhulp"></p>
-      </div>
-      <fieldset class="veld tiers" id="veld-kleur" hidden>
-        <legend>Kleur van je team</legend>
-        <div id="kleuren" class="kleuren"></div>
-      </fieldset>
-      <fieldset class="veld tiers">
-        <legend>Je hoogste tier</legend>
-        <div id="tiers" class="tier-rooster"></div>
-        <p class="hulp">De server zoekt je tier op bij MCTiers, PvPTiers en SubTiers.</p>
-      </fieldset>
-      <p id="formfout" class="formfout" role="alert" hidden></p>
-      <button type="submit" id="verstuur">Meld me aan</button>
+      <p id="volgfout" class="formfout" role="alert" hidden></p>
     </form>
+    <div id="voortgang" class="voortgang" hidden>
+      <div class="wie"><span id="v-gezicht"></span><h2 id="v-naam"></h2><button type="button" id="andernaam" class="stil">Andere naam</button></div>
+      <div role="status"><p id="v-kop" class="vkop"></p><p id="v-tekst"></p></div>
+      <ol id="v-stappen" class="stappen" hidden></ol>
+      <dl id="v-stand" class="stand" hidden></dl>
+      <p class="naarprofiel"><a id="v-profiel">Al je statistieken en matches</a></p>
+    </div>
+    <p id="meedoen" class="meedoen" hidden><strong>Meedoen?</strong> Aanmelden doe je in de game. Klik in de lobby op de NPC <b>Toernooi</b> en kies groen.</p>
   </section>
 
   <section id="bracket" hidden>
     <div class="kopregel">
       <h2>Bracket</h2>
-      <form id="focus" class="focus">
-        <label for="f-focus" class="weg">Jouw Minecraft-naam</label>
-        <input id="f-focus" list="namen" placeholder="Jouw Minecraft-naam" autocomplete="off" spellcheck="false" maxlength="17">
-        <datalist id="namen"></datalist>
-        <button type="submit" id="focusknop">Focus op mij</button>
-      </form>
+      <button type="button" id="focusknop" class="focusknop" hidden>Focus op mij</button>
     </div>
-    <p id="route" class="route" role="status" hidden></p>
     <div id="rondeknoppen" class="rondeknoppen" role="group" aria-label="Kies een ronde"></div>
     <div id="schema" class="schema" tabindex="0" role="region" aria-label="Bracket, van links en rechts naar de finale in het midden"></div>
   </section>

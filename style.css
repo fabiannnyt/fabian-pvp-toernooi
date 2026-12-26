@@ -60,37 +60,52 @@ main { max-width: 86rem; margin: 0 auto; padding: 0 clamp(1rem, 4vw, 3rem); }
 main > section, .onderaan { padding-top: clamp(1.8rem, 4vw, 2.8rem); }
 .melding { background: var(--wit); border-left: 8px solid var(--goud); padding: 1rem 1.2rem; margin-top: 2rem; max-width: 44rem; }
 
-/* Aanmelden */
-.aanmelden { max-width: 52rem; margin: 0 auto; }
-.aanmelden form { display: grid; grid-template-columns: 1fr 1fr; gap: 1.3rem 1.6rem; margin-top: 1.3rem; }
-.veld { min-width: 0; border: 0; padding: 0; margin: 0; }
-.veld label, .veld legend { font-weight: 600; display: block; margin-bottom: .35rem; padding: 0; }
+/* Volg jezelf */
+.volg { max-width: 60rem; margin: 0 auto; }
+.volgform { background: var(--wit); border-top: 8px solid var(--goud); padding: clamp(1.1rem, 3vw, 1.8rem); }
+.volgform p { margin-top: .5rem; }
+.volgform .focus { margin-top: 1rem; max-width: 34rem; }
+.volgform button { background: var(--rood); }
+.volgform button:hover { background: var(--rood-diep); }
+.voortgang { background: var(--wit); border-top: 8px solid var(--lijn); padding: clamp(1.1rem, 3vw, 1.8rem); }
+.voortgang.goed, .voortgang.nu { border-top-color: var(--goud); }
+.wie { display: flex; align-items: center; gap: .8rem; }
+.wie img { display: block; width: 48px; height: 48px; image-rendering: pixelated; background: var(--lijn); }
+.wie h2 { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.wie button.stil { margin: 0; font-size: 1.05rem; min-height: 2.75rem; padding: 0 .9rem; }
+.vkop { font: 400 clamp(1.5rem, 4.4vw, 2.5rem)/1.1 "Bowlby", sans-serif; margin-top: 1.1rem; text-wrap: balance; }
+.voortgang.nu .vkop { background: var(--goud); width: fit-content; padding: .3rem .7rem .4rem; }
+.vkop + p { margin-top: .4rem; font-size: 1.15rem; }
+.stappen { list-style: none; margin: 1.3rem 0 0; padding: 0; }
+.stappen li { display: grid; grid-template-columns: 5rem 1fr auto; align-items: center; gap: .3rem 1rem; min-height: 3.6rem; padding: .35rem 0 .35rem .8rem; border-left: 8px solid var(--lijn); }
+.stappen li + li { margin-top: 5px; }
+.stappen .gewonnen { border-left-color: var(--goud); }
+.stappen .verloren { border-left-color: var(--rood); }
+.stappen b { font: 400 1.25rem/1 "Bowlby", sans-serif; }
+.stappen strong { display: block; font: 700 1.3rem/1.2 "Barlow C", sans-serif; overflow-wrap: anywhere; }
+.stappen span { color: var(--grijs); }
+.stappen button.stil { margin: 0; font-size: 1.05rem; min-height: 2.75rem; padding: 0 .9rem; }
+.voortgang .stand { margin-top: 1.5rem; }
+.voortgang .stand dd { font-size: 1.5rem; }
+.naarprofiel { margin-top: 1.2rem; font-weight: 600; }
+.naarprofiel a { color: inherit; display: inline-block; padding: .5rem 0; text-underline-offset: 3px; }
+.meedoen { background: var(--inkt); color: var(--wit); padding: .9rem clamp(1.1rem, 3vw, 1.8rem); }
+.meedoen strong, .meedoen b { color: var(--goud); }
+.veld { min-width: 0; }
+.veld label { font-weight: 600; display: block; margin-bottom: .35rem; }
 .hulp { font-size: .95rem; color: var(--grijs); margin-top: .3rem; }
+.formfout { color: var(--rood-diep); font-weight: 600; }
 input, select { width: 100%; font: 600 1.15rem/1.2 "Barlow", sans-serif; color: var(--inkt); background: var(--wit); border: 2px solid var(--inkt); border-radius: 0; padding: .7rem .8rem; min-height: 3rem; }
 input::placeholder { color: var(--grijs); font-weight: 400; }
-[aria-invalid="true"] { border-color: var(--rood); box-shadow: inset 0 -4px 0 var(--rood); }
-.tiers { grid-column: 1 / -1; }
-.tier-rooster { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
-.tier-rooster label { margin: 0; position: relative; cursor: pointer; }
-.tier-rooster input { position: absolute; opacity: 0; inset: 0; min-height: 0; padding: 0; cursor: pointer; }
-.tier-rooster span { display: grid; place-items: center; min-height: 3rem; background: var(--wit); border: 2px solid var(--lijn); font: 700 1.25rem/1 "Barlow C", sans-serif; }
-.tier-rooster label:hover span { border-color: var(--inkt); }
-.tier-rooster input:checked + span { background: var(--inkt); border-color: var(--inkt); color: var(--goud); }
-.tier-rooster input:focus-visible + span { outline: 3px solid var(--goud); outline-offset: 2px; }
-.tier-rooster .geen { grid-column: 1 / -1; }
-.formfout { grid-column: 1 / -1; color: var(--rood-diep); font-weight: 600; }
 button { font: 700 1.2rem/1 "Barlow C", sans-serif; color: var(--wit); background: var(--inkt); border: 0; padding: 0 1.4rem; min-height: 3rem; cursor: pointer; }
 button:hover { background: #2c3a66; }
 button:disabled { opacity: .6; cursor: wait; }
-#verstuur { grid-column: 1 / -1; min-height: 3.7rem; font: 400 1.35rem/1 "Bowlby", sans-serif; background: var(--rood); }
-#verstuur:hover { background: var(--rood-diep); }
 
 /* Bracket */
 .kopregel { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 1rem; }
 .focus { display: flex; gap: 6px; flex: 0 1 26rem; }
 .focus button { white-space: nowrap; }
-.focus button[aria-pressed="true"] { background: var(--goud); color: var(--inkt); }
-.route { margin-top: 1rem; background: var(--goud); padding: .7rem 1rem; font-weight: 600; width: fit-content; max-width: 100%; }
+.focusknop[aria-pressed="true"] { background: var(--goud); color: var(--inkt); }
 .schema { overflow-x: auto; margin-top: 1.4rem; padding-bottom: 1rem; }
 .veldje { position: relative; margin: 0 auto; }
 .veldje svg { position: absolute; inset: 0; pointer-events: none; }
@@ -143,8 +158,6 @@ button:disabled { opacity: .6; cursor: wait; }
 .spelerlijst a:hover, .kampioenen a:hover, table a:hover { text-decoration: underline; }
 .spelerlijst span { display: block; }
 .spelerlijst strong span { color: inherit; font-size: inherit; }
-.klopt { color: #1c7a43 !important; font-weight: 600; margin-left: .4rem; }
-.spelerlijst .klopt { display: inline; }
 .vlag { display: inline-block; width: 12px; height: 12px; background: var(--team); border: 1px solid var(--inkt); flex: none; }
 .teamnaam .vlag { margin-right: .4rem; }
 h3 { font: 700 1.4rem/1.2 "Barlow C", sans-serif; margin: 2rem 0 0; }
@@ -153,13 +166,6 @@ h3 { font: 700 1.4rem/1.2 "Barlow C", sans-serif; margin: 2rem 0 0; }
 .prijzen span:not(:last-child)::after { content: ", "; }
 .prijzen b { color: var(--goud); }
 
-.kleuren { display: flex; flex-wrap: wrap; gap: 6px; }
-.kleuren label { margin: 0; position: relative; cursor: pointer; }
-.kleuren input { position: absolute; opacity: 0; inset: 0; min-height: 0; padding: 0; cursor: pointer; }
-.kleuren span { display: flex; align-items: center; gap: .5rem; min-height: 2.75rem; padding: 0 .8rem; background: var(--wit); border: 2px solid var(--lijn); font-weight: 600; }
-.kleuren span::before { content: ""; width: 18px; height: 18px; background: var(--team); border: 1px solid var(--inkt); }
-.kleuren input:checked + span { background: var(--inkt); border-color: var(--inkt); color: var(--wit); }
-.kleuren input:focus-visible + span { outline: 3px solid var(--goud); outline-offset: 2px; }
 
 .tabelvak { overflow-x: auto; margin: 1.2rem 0; }
 table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
@@ -201,7 +207,6 @@ dialog::backdrop { background: rgba(27, 36, 64, .7); }
 .terug a { color: var(--wit); font-weight: 600; }
 .profielkop { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: clamp(1rem, 5vw, 4rem); max-width: 70rem; margin: 1rem auto 0; }
 .profielkop h1 { font-size: clamp(1.7rem, 6vw, 4rem); }
-.profiel .klopt { color: inherit !important; }
 .stand { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.6rem, 1fr)); gap: 1.2rem 1.3rem; margin: 1.2rem 0 0; }
 .stand div { border-top: 5px solid var(--inkt); padding-top: .5rem; display: flex; flex-direction: column-reverse; justify-content: flex-end; }
 .stand dd { margin: 0; font: 400 1.9rem/1.1 "Bowlby", sans-serif; }
@@ -224,7 +229,9 @@ footer strong { color: var(--inkt); }
   .onderaan { grid-template-columns: 1fr; }
 }
 @media (max-width: 620px) {
-  .aanmelden form { grid-template-columns: 1fr; }
+  .stappen li { grid-template-columns: 4.2rem 1fr auto; gap: .3rem .5rem; }
+  .wie h2 { font-size: 1.1rem; }
+  .voortgang .stand { grid-template-columns: 1fr 1fr; }
   .focus { flex-basis: 100%; }
   #ranglijst th:nth-child(4), #ranglijst td:nth-child(4) { display: none; }
   #ranglijst th, #ranglijst td { padding-inline: .4rem; }
