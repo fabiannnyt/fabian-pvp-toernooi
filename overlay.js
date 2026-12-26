@@ -72,9 +72,13 @@
     const p = tot ? Math.round((i.a / tot) * 100) : 50;
     $("inzet").style.top = `${$("balk").offsetTop + $("balk").offsetHeight + 14}px`;
     const aantal = (i.ua || 0) + (i.ub || 0), pct = tot > 0;
-    $("ia").textContent = i.open ? `!bet ${i.ka || "rood"}` : i.ka || ""; $("ib").textContent = i.open ? `!bet ${i.kb || "blauw"}` : i.kb || "";
+    $("ia").textContent = i.ka || "Rood"; $("ib").textContent = i.kb || "Blauw";
     $("pa").textContent = pct ? `${p}%` : ""; $("pb").textContent = pct ? `${100 - p}%` : "";
-    $("ikop").textContent = pct ? `${tot.toLocaleString("nl-NL")} punten van ${aantal} ${aantal === 1 ? "kijker" : "kijkers"}${i.open ? "" : ", gesloten"}` : "Wie wint? Zet je punten in";
+    // Zolang het open is, staat er altijd wat je moet doen.
+    const getal = tot.toLocaleString("nl-NL"), stand = i.poll ? `${getal} ${tot === 1 ? "stem" : "stemmen"}` : `${getal} punten van ${aantal} ${aantal === 1 ? "kijker" : "kijkers"}`;
+    $("ititel").textContent = i.open ? "Wie wint?" : i.poll ? "Stemmen is gesloten" : "Inzetten is gesloten";
+    $("ikop").textContent = !i.open ? stand : i.poll ? "Stem in de poll bovenaan de Twitch-chat" : `Typ in de Twitch-chat: !bet ${i.ka || "rood"} 100 of !bet ${i.kb || "blauw"} 100`;
+    $("istand").textContent = i.open && pct ? stand : "";
     $("im").style.width = `${p}%`;
   }
 
@@ -134,7 +138,7 @@
       const d = { modus: x > 33 ? "wacht" : "match", toernooi: "Fabian PvP Toernooi", id: 1, ronde: "Finale", staat: x < 3 ? "aftellen" : x < 22 ? "gevecht" : "afgelopen", sa: x < 22 ? 1 : 2, sb: 1, nodig: 2, kit: "Crystal", winnaar: x < 22 ? undefined : "a",
         a: { naam: "FabiannnYT", spelers: [s("FabiannnYT", "Crystal HT3", { leven: x < 3 ? 20 : Math.max(5, 20 - x), extra: x > 16 ? 4 : 0 })] },
         b: { naam: "Notch", spelers: [s("Notch", "Sword LT2", { leven: x >= 22 ? 0 : x === 8 ? 2 : 18 - (x % 6) * 2, leeft: x < 22, totems: x < 8 ? 2 : 1 })] },
-        camera: "FabiannnYT", momenten: moe, inzet: { open: x < 12, ka: "fabiannnyt", kb: "notch", a: x < 2 ? 0 : 340 + Math.min(x, 12) * 90, b: x < 2 ? 0 : 520 + Math.min(x, 12) * 30, ua: Math.min(x, 12), ub: 4 } };
+        camera: "FabiannnYT", momenten: moe, inzet: { poll: !new URLSearchParams(location.search).has("bet"), open: x < 12, ka: "FabiannnYT", kb: "Notch", a: x < 2 ? 0 : 340 + Math.min(x, 12) * 90, b: x < 2 ? 0 : 520 + Math.min(x, 12) * 30, ua: Math.min(x, 12), ub: 4 } };
       if (x >= 3 && x < 22) d.tijd = 40 + x;
       if (kiezen) {
         d.a = { naam: "Team Rood", spelers: ["FabiannnYT", "Dream", "jeb_"].map((n, i) => s(n, "", { leven: 20 - i * 5 - (x % 4) })) };
