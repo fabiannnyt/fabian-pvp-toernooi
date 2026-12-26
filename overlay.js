@@ -13,9 +13,27 @@
   addEventListener("resize", schaal); schaal();
   if (demo) document.body.classList.add("demo");
 
+  // Harnas, in een klein vakje onder de balk: vier icoontjes met hoeveel procent er nog over is. Van de plugin: [helm, borst, broek, laarzen], null is leeg of kapot. Een heel stuk krijgt geen getal.
+  const VORM = ["M3 3h10v1h2v9h-3V8H4v5H1V4h2z", "M2 2h4v2h4V2h4v2h1v5h-3v5H4V9H1V4h1z", "M4 1h8v14H9V6H7v9H4z", "M2 3h4v6h1v4H1V9h1zM10 3h4v6h1v4H9V9h1z"], DEEL = ["Helm", "Borst", "Broek", "Laarzen"];
+  const icoon = (n) => {
+    const v = document.createElementNS("http://www.w3.org/2000/svg", "svg"), p = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    v.setAttribute("viewBox", "1 1 14 14"); p.setAttribute("d", VORM[n]); v.append(p);
+    return v;
+  };
+  function harnas(doos, delen) {
+    const nieuw = JSON.stringify(delen || null);
+    if (doos.dataset.nu === nieuw) return;
+    doos.dataset.nu = nieuw;
+    doos.replaceChildren(...(delen || []).map((x, n) => {
+      const e = el("span", { class: `deel ${x === null ? "weg-stuk" : x < 20 ? "bijna" : x < 50 ? "half" : ""}`, title: DEEL[n] }, icoon(n), el("b", {}, x === null || x >= 100 ? "" : String(x)));
+      e.style.setProperty("--over", `${x || 0}%`);
+      return e;
+    }));
+  }
+
   function rij(s) {
-    const d = { nu: el("i", { class: "nu" }), na: el("i", { class: "na" }), extra: el("i", { class: "extra" }), hp: el("span", { class: "hp" }), spul: el("div", { class: "spullen" }) };
-    d.e = el("div", { class: "speler" }, el("div", { class: "kop" }, el("b", {}, s.naam), s.info ? el("span", { class: "info" }, s.info) : null, d.hp), el("div", { class: "leven" }, d.na, d.nu, d.extra), d.spul);
+    const d = { nu: el("i", { class: "nu" }), na: el("i", { class: "na" }), extra: el("i", { class: "extra" }), hp: el("span", { class: "hp" }), spul: el("div", { class: "spullen" }), harnas: el("div", { class: "harnas" }) };
+    d.e = el("div", { class: "speler" }, el("div", { class: "kop" }, el("b", {}, s.naam), s.info ? el("span", { class: "info" }, s.info) : null, d.hp), el("div", { class: "leven" }, d.na, d.nu, d.extra), d.spul, d.harnas);
     rijen[s.naam] = d;
     return d.e;
   }
@@ -45,6 +63,7 @@
     const spul = [];
     if (d.staat === "oproep") spul.push(s.klaar ? "Staat klaar" : "Nog niet klaar");
     else for (const [k, e, m] of [["totems", "totem", "totems"], ["gapples", "gapple", "gapples"], ["pearls", "pearl", "pearls"]]) if (s[k] > 0) spul.push(`${s[k]} ${s[k] === 1 ? e : m}`);
+    harnas(r.harnas, s.leeft && d.staat !== "oproep" ? s.harnas : null);
     r.spul.replaceChildren(...spul.map((x) => el("span", {}, x)));
   }
 

@@ -37,6 +37,17 @@ body.demo { background: #56728a; }
 .speler.laag .nu { animation: laag .5s steps(2) infinite; }
 @keyframes laag { 50% { opacity: .35; } }
 .spullen { display: flex; gap: 18px; font-size: 23px; line-height: 1; min-height: 23px; }
+/* Harnas: een klein vakje dat onder de balk hangt, recht onder de totems en gapples. De balk zelf blijft even hoog */
+.harnas { position: absolute; top: 100%; left: 124px; display: flex; gap: 12px; padding: 7px 12px 8px; background: var(--inkt); white-space: nowrap; }
+.team.b .harnas { left: auto; right: 124px; }
+.harnas:empty { display: none; }
+.deel { display: flex; align-items: center; gap: 4px; font-size: 23px; line-height: 1; }
+.deel b { font-weight: 700; }
+.deel b:empty { display: none; }
+.deel svg { width: 24px; height: 24px; fill: currentColor; shape-rendering: crispEdges; }
+.deel.half { color: var(--goud); }
+.deel.bijna { background: var(--rood); color: var(--wit); padding: 0 5px; margin: 0 -5px; animation: laag 1s steps(2) infinite; }
+.deel.weg-stuk { opacity: .3; }
 .speler { display: grid; gap: 6px; }
 .speler.uit { opacity: .45; }
 .speler.uit .kop b { text-decoration: line-through; }
@@ -51,6 +62,15 @@ body.demo { background: #56728a; }
 .team.veel .kop b { font-size: 25px; }
 .team.veel .kop .info, .team.veel .spullen, .team.veel .kop .hp { display: none; }
 .team.veel .leven { height: 17px; }
+/* Teams: vier blokjes die leeglopen, naast de levensbalk */
+.team.veel .speler { grid-template-columns: 210px 1fr 66px; }
+.team.veel.b .speler { grid-template-columns: 66px 1fr 210px; }
+.team.veel.b .speler .harnas { order: -1; }
+.team.veel .harnas { position: static; padding: 0; background: none; gap: 4px; }
+.team.veel .harnas:empty { display: flex; }
+.team.veel .deel { display: block; width: 13px; height: 17px; padding: 0; margin: 0; animation: none; background: linear-gradient(to top, currentColor var(--over), var(--inkt) var(--over)); }
+.team.veel .deel.bijna { color: var(--goud); }
+.team.veel .deel > * { display: none; }
 
 .regel { grid-column: 1 / -1; justify-self: center; background: var(--inkt); padding: 7px 24px 9px; font-size: 27px; white-space: nowrap; display: flex; gap: 24px; }
 .regel b { color: var(--goud); }
